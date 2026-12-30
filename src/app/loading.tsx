@@ -1,3 +1,3 @@
 export default function Loading() {
-  return <main className="study"><p role="status">Memuat halaman…</p></main>;
+  return <main id="konten" tabIndex={-1} className="study"><div className="study-state"><p role="status">Memuat halaman…</p></div></main>;
 }

@@ -13,29 +13,21 @@ export function PhraseSample() {
   const [index, setIndex] = useState(0);
   const [english, indonesian] = phrases[index];
 
-  function change(step: number) {
-    setIndex((current) => (current + step + phrases.length) % phrases.length);
-  }
-
   return (
-    <section className="sample" aria-label="Contoh ungkapan bahasa Inggris">
-      <div className="sample-heading">
-        <span>Percakapan sehari-hari</span>
-        <span className="level">A1</span>
-      </div>
-      <div className="phrase" aria-live="polite" aria-atomic="true">
-        <h2 lang="en">{english}</h2>
-        <p>{indonesian}</p>
-      </div>
-      <div className="controls">
-        <button aria-label="Ungkapan sebelumnya" onClick={() => change(-1)}>
-          <Icon name="previous" />
-        </button>
-        <span>{index + 1} dari {phrases.length}</span>
-        <button aria-label="Ungkapan berikutnya" onClick={() => change(1)}>
-          <Icon name="next" />
-        </button>
-      </div>
-    </section>
+    <figcaption className="phrase-sample">
+      <span className="phrase-icon"><Icon name="chat" /></span>
+      <span className="phrase-copy" aria-live="polite" aria-atomic="true">
+        <strong lang="en">{english}</strong>
+        <span>{indonesian}</span>
+      </span>
+      <button
+        type="button"
+        className="phrase-next"
+        aria-label={`Ungkapan berikutnya. Contoh ${index + 1} dari ${phrases.length}.`}
+        onClick={() => setIndex((index + 1) % phrases.length)}
+      >
+        <Icon name="next" />
+      </button>
+    </figcaption>
   );
 }

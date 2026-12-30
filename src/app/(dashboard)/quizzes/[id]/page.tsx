@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { playerItems, validId, type QuizReview } from "@/lib/quiz";
 import { StudyHeader } from "@/components/features/StudyHeader";
 import { QuizPlayer } from "@/components/features/QuizPlayer";
+import { Icon } from "@/components/ui/Icon";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -28,8 +29,8 @@ export default async function QuizPage({ params, searchParams }: Props) {
   const back = course ? `/courses/${course.slug}` : "/courses";
   const header = (
     <>
-      <Link href={back} className="text-link">{course ? "Kembali ke silabus" : "Katalog kursus"}</Link>
-      <h1>{quiz.title}</h1>
+      <Link href={back} className="text-link back-link"><Icon name="previous" /> {course ? "Kembali ke silabus" : "Katalog kursus"}</Link>
+      <div className="page-heading reader-heading"><h1>{quiz.title}</h1></div>
     </>
   );
 
@@ -43,8 +44,8 @@ export default async function QuizPage({ params, searchParams }: Props) {
     const review: QuizReview = result.review;
     return (
       <>
-        <StudyHeader signedIn />
-        <main className="study reader quiz">
+        <StudyHeader signedIn section="courses" />
+        <main id="konten" tabIndex={-1} className="study reader quiz">
           {header}
           <section className="quiz-score">
             <h2>{result.is_passed ? "Lulus" : "Belum lulus"} · {result.score_percent.toLocaleString("id-ID")}%</h2>
@@ -83,12 +84,14 @@ export default async function QuizPage({ params, searchParams }: Props) {
   const items = playerItems(questions.data);
   return (
     <>
-      <StudyHeader signedIn />
-      <main className="study reader quiz">
+      <StudyHeader signedIn section="courses" />
+      <main id="konten" tabIndex={-1} className="study reader quiz">
         {header}
-        <p>{quiz.description}</p>
-        <p>{items.length} soal · Batas lulus {quiz.passing_score}% · {quiz.xp_reward} XP saat pertama lulus</p>
-        <QuizPlayer key={id} quizId={id} items={items} />
+        <div className="quiz-panel">
+          <p>{quiz.description}</p>
+          <p className="quiz-meta">{items.length} soal · Batas lulus {quiz.passing_score}% · {quiz.xp_reward} XP saat pertama lulus</p>
+          <QuizPlayer key={id} quizId={id} items={items} />
+        </div>
         <section>
           <h2>Riwayat terbaru</h2>
           {!history.data.length && <p>Setelah kuis dikumpulkan, hasilnya akan muncul di sini.</p>}

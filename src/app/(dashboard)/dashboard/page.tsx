@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { StudyHeader } from "@/components/features/StudyHeader";
 import { GoalForm } from "@/components/features/GoalForm";
+import { Icon } from "@/components/ui/Icon";
 import { logout } from "@/actions/auth";
 import { requireUser } from "@/lib/supabase/server";
 import { duration } from "@/lib/vocabulary";
@@ -36,27 +37,40 @@ export default async function Dashboard({ searchParams }: Props) {
   const report: Progress = data;
   const { notice } = await searchParams;
   const target = report.goal * 60;
+  const nextCourse = report.courses.find(course => course.percent < 100);
   return <>
-    <StudyHeader signedIn dashboard />
-    <main className="study tabular-nums">
-      <h1>Halo{report.name ? `, ${report.name}` : ""}!</h1>
-      <dl className="stats">
-        <div><dt>Tingkat CEFR</dt><dd>{report.level}</dd></div>
-        <div><dt>Total XP</dt><dd>{report.xp.toLocaleString("id-ID")}</dd></div>
-        <div><dt>Hari berturut-turut</dt><dd>{report.streak} hari</dd></div>
-        <div><dt>Rekor beruntun</dt><dd>{report.longest} hari</dd></div>
-      </dl>
-      <section className="study-progress">
+    <StudyHeader signedIn section="dashboard" />
+    <main id="konten" tabIndex={-1} className="study tabular-nums">
+      <div className="page-heading">
+        <h1>Halo{report.name ? `, ${report.name}` : ""}!</h1>
+        <p>Lihat progresmu dan pilih sesi belajar hari ini.</p>
+      </div>
+      <section className="practice dashboard-next">
+        <div>
+          <h2>{nextCourse?.title ?? "Belajar bahasa Inggris"}</h2>
+          <p>{nextCourse ? `${nextCourse.percent.toLocaleString("id-ID")}% materi selesai` : "Pilih kursus untuk sesi belajarmu berikutnya."}</p>
+        </div>
+        <ButtonLink href={nextCourse ? `/courses/${nextCourse.slug}` : "/courses"}>
+          {nextCourse ? (nextCourse.percent > 0 ? "Lanjutkan kursus" : "Mulai kursus") : "Lihat kursus"} <Icon name="arrow" />
+        </ButtonLink>
+      </section>
+      <section className="study-progress progress-panel">
         <h2>Belajar hari ini</h2>
         <p>{duration(report.seconds)} dari {report.goal} menit (WIB){report.seconds >= target && " · Target tercapai!"}</p>
         <progress aria-label="Target belajar harian" value={Math.min(target, report.seconds)} max={target} />
         <GoalForm goal={report.goal} />
       </section>
-      <section className="practice">
+      <dl className="stats">
+        <div><dt>Tingkat</dt><dd>{report.level === "A1" ? "Pemula (A1)" : report.level}</dd></div>
+        <div><dt>Total XP</dt><dd>{report.xp.toLocaleString("id-ID")}</dd></div>
+        <div><dt>Hari berturut-turut</dt><dd>{report.streak} hari</dd></div>
+        <div><dt>Rekor beruntun</dt><dd>{report.longest} hari</dd></div>
+      </dl>
+      <section className="practice practice-secondary">
         <div><h2>Latihan kosakata</h2>
-          <p>{report.words.due} kata jatuh tempo dan {report.words.new} kata baru</p>
+          <p>{report.words.due} kata siap diulang dan {report.words.new} kata baru</p>
         </div>
-        <ButtonLink href="/vocabulary">Buka kosakata</ButtonLink>
+        <ButtonLink href="/vocabulary" variant="secondary">Buka kosakata</ButtonLink>
       </section>
       <div className="grid md:grid-cols-2 gap-10 mb-10">
         <section>

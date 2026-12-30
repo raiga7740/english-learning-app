@@ -4,6 +4,7 @@ import { createClient, requireUser } from "@/lib/supabase/server";
 import { getLesson, getSyllabus, type LessonParams } from "@/lib/courses";
 import { audioSource } from "@/lib/audio";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Icon } from "@/components/ui/Icon";
 import { AudioBar } from "./AudioBar";
 import { CompletionForm } from "./CompletionForm";
 import { StudyHeader } from "./StudyHeader";
@@ -18,17 +19,24 @@ export async function LessonReader({ params, preview }: { params: LessonParams; 
   const completed = syllabus?.lessons.some((item) => item.id === lesson.id && item.completed);
   return (
     <>
-      <StudyHeader signedIn={signedIn} />
-      <main className="study reader">
-        <Link className="text-link" href={preview ? "/courses" : path}>
+      <StudyHeader signedIn={signedIn} section="courses" />
+      <main className="study reader" id="konten" tabIndex={-1}>
+        <Link className="text-link back-link" href={preview ? "/courses" : path}>
+          <Icon name="previous" />
           {preview ? "Katalog kursus" : course.title}
         </Link>
-        <h1>{lesson.title}</h1>
-        <p>{preview && "Pratinjau gratis · "}{course.level} · {lesson.duration_minutes} menit</p>
+        <div className="page-heading reader-heading">
+          <h1>{lesson.title}</h1>
+          <div className="lesson-meta">
+            {preview && <span className="lesson-badge">Pratinjau gratis</span>}
+            <span><Icon name="level" /> {course.level === "A1" ? "Pemula (A1)" : course.level}</span>
+            <span><Icon name="clock" /> {lesson.duration_minutes} menit</span>
+          </div>
+        </div>
         {lesson.content_md && <article className="reading"><Markdown skipHtml>{lesson.content_md}</Markdown></article>}
         {(audio || lesson.transcript) && (
-          <section>
-            <h2>Latihan menyimak</h2>
+          <section className="listening-panel">
+            <h2>{audio ? "Latihan menyimak" : "Contoh percakapan"}</h2>
             {audio && <AudioBar key={audio} src={audio} label={`Dengarkan ${lesson.title}`} />}
             {lesson.transcript && (
               <details open={!audio}>
@@ -58,9 +66,15 @@ export async function LessonReader({ params, preview }: { params: LessonParams; 
           </ul>
         </section>
         {preview ? (
-          <ButtonLink href={signedIn ? `${path}/${params.lessonSlug}` : "/register"}>
-            {signedIn ? "Buka materi untuk menyimpan progres" : "Daftar untuk menyimpan progres"}
-          </ButtonLink>
+          <section className="practice reader-next">
+            <div>
+              <h2>Simpan progres belajarmu</h2>
+              <p>{signedIn ? "Buka versi kursus untuk mencatat penyelesaian materi." : "Buat akun untuk menandai materi selesai dan melanjutkan kursus."}</p>
+            </div>
+            <ButtonLink href={signedIn ? `${path}/${params.lessonSlug}` : "/register"}>
+              {signedIn ? "Buka materi" : "Buat akun"} <Icon name="arrow" />
+            </ButtonLink>
+          </section>
         ) : (
           <CompletionForm key={lesson.id} lessonId={lesson.id} slug={params.slug}
             completed={Boolean(completed)} activityId={crypto.randomUUID()} />

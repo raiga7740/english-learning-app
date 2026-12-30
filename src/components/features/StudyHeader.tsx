@@ -2,13 +2,55 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
-export function StudyHeader({ signedIn, dashboard = false }: { signedIn: boolean; dashboard?: boolean }) {
+type Section = "dashboard" | "courses" | "vocabulary";
+
+const studyLinks: { section: Section; href: string; label: string }[] = [
+  { section: "dashboard", href: "/dashboard", label: "Dasbor" },
+  { section: "courses", href: "/courses", label: "Kursus" },
+  { section: "vocabulary", href: "/vocabulary", label: "Kosakata" },
+];
+
+export function StudyHeader({
+  signedIn = false,
+  section,
+  homePreview,
+  accountPage = false,
+}: {
+  signedIn?: boolean;
+  section?: Section;
+  homePreview?: string;
+  accountPage?: boolean;
+}) {
   return (
-    <header className="topbar shell">
-      <Link className="brand" lang="en" href="/"><Icon name="book" />English Learning App</Link>
-      <ButtonLink href={dashboard ? "/courses" : signedIn ? "/dashboard" : "/login"} variant="secondary">
-        {dashboard ? "Kursus" : signedIn ? "Dasbor" : "Masuk"}
-      </ButtonLink>
+    <header className="site-header">
+      <div className="shell topbar">
+        <Link className="brand" lang="en" href="/">
+          <span className="brand-mark"><Icon name="book" /></span>
+          English Learning App
+        </Link>
+        {homePreview ? (
+          <nav className="public-nav" aria-label="Navigasi utama">
+            <Link href="#kurikulum">Kurikulum</Link>
+            <Link href="#cara-belajar">Cara belajar</Link>
+          </nav>
+        ) : signedIn && (
+          <nav className="study-nav" aria-label="Navigasi belajar">
+            {studyLinks.map(link => (
+              <Link key={link.section} href={link.href} aria-current={section === link.section ? "true" : undefined}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        {homePreview ? (
+          <div className="header-actions">
+            <Link className="button text-action" href="/login">Masuk</Link>
+            <ButtonLink href={homePreview} variant="secondary">Coba gratis <Icon name="arrow" /></ButtonLink>
+          </div>
+        ) : !signedIn && !accountPage && (
+          <ButtonLink href="/login" variant="secondary">Masuk</ButtonLink>
+        )}
+      </div>
     </header>
   );
 }

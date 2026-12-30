@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
@@ -21,7 +22,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className={jakarta.variable}>
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#konten">Lewati ke konten</a>
+        {children}
+        <footer className="site-footer">
+          <div className="shell footer-inner">
+            <Link href="/" lang="en">English Learning App</Link>
+            <Link href="/courses">Katalog kursus</Link>
+          </div>
+        </footer>
+      </body>
     </html>
   );
 }

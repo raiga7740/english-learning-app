@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { StudyHeader } from "@/components/features/StudyHeader";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Icon } from "@/components/ui/Icon";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
@@ -21,31 +21,41 @@ export default async function CatalogPage() {
   ]);
   if (courses.error) throw new Error("Katalog tidak dapat dimuat.");
   const signedIn = Boolean(auth?.claims.sub);
+
   return (
     <>
-      <StudyHeader signedIn={signedIn} />
-      <main className="study">
-        <h1>Katalog kursus</h1>
-        <p>Pilih kursus sesuai kemampuanmu. Coba materi gratis sebelum mulai belajar.</p>
-        {!courses.data.length && <p>Belum ada kursus yang terbit. Silakan kembali nanti.</p>}
-        {courses.data.map((course) => (
-          <article className="course-row" key={course.slug}>
-            <div className="level-mark">{course.level}</div>
-            <div>
-              <h2>{course.title}</h2>
-              <p>{course.description}</p>
-              {course.lessons.map((item) => (
-                <Link className="text-link" key={item.slug}
-                  href={`/courses/preview/${course.slug}/${item.slug}`}>
-                  Pratinjau gratis · {item.title} ({item.duration_minutes} menit)
-                </Link>
-              ))}
-            </div>
-            <ButtonLink href={`/courses/${course.slug}`}>
-              {signedIn ? "Buka kursus" : "Masuk untuk belajar"}
-            </ButtonLink>
-          </article>
-        ))}
+      <StudyHeader signedIn={signedIn} section="courses" />
+      <main className="study catalog" id="konten" tabIndex={-1}>
+        <div className="page-heading">
+          <h1>Katalog kursus</h1>
+          <p>Pilih kursus sesuai kemampuanmu. Coba materi gratis sebelum mulai belajar.</p>
+        </div>
+        {!courses.data.length && <p className="empty-state">Belum ada kursus yang terbit. Silakan kembali nanti.</p>}
+        <div className="catalog-list">
+          {courses.data.map(course => (
+            <article className="course-row" key={course.slug}>
+              <div className="level-mark">{course.level}</div>
+              <div className="course-copy">
+                <p className="course-level">{course.level === "A1" ? "Pemula (A1)" : `Tingkat ${course.level}`}</p>
+                <h2>{course.title}</h2>
+                <p>{course.description}</p>
+              </div>
+              <div className="course-actions">
+                {course.lessons.map(item => (
+                  <div className="preview-action" key={item.slug}>
+                    <ButtonLink href={`/courses/preview/${course.slug}/${item.slug}`}>
+                      <Icon name="play" /> Coba materi gratis
+                    </ButtonLink>
+                    <p>{item.title} · {item.duration_minutes} menit</p>
+                  </div>
+                ))}
+                <ButtonLink href={`/courses/${course.slug}`} variant={course.lessons.length ? "secondary" : "primary"}>
+                  {signedIn ? "Buka kursus" : "Masuk untuk belajar"}
+                </ButtonLink>
+              </div>
+            </article>
+          ))}
+        </div>
       </main>
     </>
   );

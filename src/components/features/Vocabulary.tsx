@@ -121,7 +121,7 @@ export function Vocabulary({ words }: { words: Word[] }) {
   return <>
     <section className="practice">
       <div>
-        <h2>{due} jatuh tempo · {ready.length - due} baru</h2>
+        <h2>{due} kata siap diulang · {ready.length - due} baru</h2>
         <p>{ready.length ? "Dapatkan 1 XP saat pertama kali mengingat setiap kata." : "Semua kartu sudah dinilai. Lihat jadwal berikutnya di bawah."}</p>
       </div>
       {ready.length > 0 && <button className="button primary shrink-0" onClick={() => setQueue(ready)}>Mulai latihan</button>}
@@ -134,7 +134,7 @@ export function Vocabulary({ words }: { words: Word[] }) {
         <Player word={word} />
       </div>
       <span className="font-bold text-primary">{word.state === "new" ? "Baru" :
-        word.state === "due" ? "Jatuh tempo" : `Ulas ${date.format(new Date(word.next_review_at!))} WIB`}</span>
+        word.state === "due" ? "Siap diulang" : `Ulas ${date.format(new Date(word.next_review_at!))} WIB`}</span>
     </li>)}</ul>
   </>;
 }

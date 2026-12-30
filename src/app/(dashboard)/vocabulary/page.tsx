@@ -9,9 +9,12 @@ export default async function VocabularyPage() {
   const { data, error } = await client.rpc("vocabulary_list");
   if (error || !Array.isArray(data)) throw new Error("Kosakata belum dapat dimuat.");
   return <>
-    <StudyHeader signedIn />
-    <main className="study">
-      <h1>Kosakata</h1>
+    <StudyHeader signedIn section="vocabulary" />
+    <main id="konten" tabIndex={-1} className="study">
+      <div className="page-heading">
+        <h1>Kosakata</h1>
+        <p>Ingat kembali arti kata dan cara menggunakannya dalam kalimat.</p>
+      </div>
       <Vocabulary key={user.id} words={data} />
     </main>
   </>;
