@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitQuiz } from "@/actions/quizzes";
 import type { QuizItem } from "@/lib/quiz";
+import { Icon } from "@/components/ui/Icon";
 
 type Props = { quizId: string; items: QuizItem[] };
+const optionLetters = ["A", "B", "C", "D", "E", "F"];
 
 export function QuizPlayer({ quizId, items }: Props) {
   const router = useRouter();
@@ -51,41 +53,62 @@ export function QuizPlayer({ quizId, items }: Props) {
   }
 
   if (!items.length) return <p>Soal belum tersedia. Silakan kembali nanti.</p>;
-  if (!attempt) return (
-    <button className="button primary" onClick={() => setAttempt(crypto.randomUUID())}>
-      Mulai kuis
-    </button>
-  );
+  if (!attempt) {
+    return (
+      <button type="button" className="button primary" onClick={() => setAttempt(crypto.randomUUID())}>
+        <Icon name="play" /> Mulai kuis
+      </button>
+    );
+  }
   const last = index === items.length - 1;
   return (
     <section aria-busy={pending} className="quiz-player">
       <div className="study-progress">
-        <p>Soal {index + 1} dari {items.length}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="m-0 font-bold text-ink">Soal {index + 1} dari {items.length}</p>
+          <span className="stat-chip chip-primary">{Math.round(((index + 1) / items.length) * 100)}%</span>
+        </div>
         <progress aria-label="Posisi soal" value={index + 1} max={items.length} />
       </div>
       <h2 ref={heading} id="question" tabIndex={-1}>{question.prompt}</h2>
       <fieldset key={question.id} aria-labelledby="question" disabled={pending}>
-        {question.options.map((option) => (
+        {question.options.map((option, optIndex) => (
           <label key={option.id}>
-            <input type="radio" name={question.id} value={option.id}
+            <input
+              type="radio"
+              name={question.id}
+              value={option.id}
               checked={answers[question.id] === option.id}
               onChange={() => {
                 setMessage("");
                 setAnswers({ ...answers, [question.id]: option.id });
-              }} />
-            {option.text}
+              }}
+            />
+            <span className="option-key" aria-hidden="true">{optionLetters[optIndex] ?? optIndex + 1}</span>
+            <span>{option.text}</span>
           </label>
         ))}
       </fieldset>
-      {message && <p role="alert">{message}</p>}
+      {message && <p role="alert" className="mt-3">{message}</p>}
       <div className="quiz-actions">
         {index > 0 && (
-          <button className="button secondary" disabled={pending}
-            onClick={() => { setIndex(index - 1); setMessage(""); }}>Kembali</button>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={pending}
+            onClick={() => { setIndex(index - 1); setMessage(""); }}
+          >
+            <Icon name="previous" /> Kembali
+          </button>
         )}
-        <button className="button primary" disabled={pending || !answers[question.id]}
-          onClick={last ? finish : () => setIndex(index + 1)}>
-          {pending ? "Mengirim…" : last ? "Kumpulkan" : "Selanjutnya"}
+        <button
+          type="button"
+          className={last ? "button success-btn" : "button primary"}
+          disabled={pending || !answers[question.id]}
+          onClick={last ? finish : () => setIndex(index + 1)}
+        >
+          {pending ? "Mengirim…" : last ? "Kumpulkan jawaban" : "Selanjutnya"}
+          {!pending && <Icon name={last ? "check" : "arrow"} />}
         </button>
       </div>
     </section>

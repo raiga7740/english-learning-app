@@ -8,7 +8,11 @@ import { requireUser } from "@/lib/supabase/server";
 import { duration } from "@/lib/vocabulary";
 
 type Props = { searchParams: Promise<{ notice?: string }> };
-const activities = { lesson: "Materi", quiz: "Kuis", vocab_review: "Kosakata" };
+const activities = {
+  lesson: { label: "Materi", icon: "book", tone: "chip-primary" },
+  quiz: { label: "Kuis", icon: "checkBox", tone: "chip-success" },
+  vocab_review: { label: "Kosakata", icon: "cards", tone: "chip-streak" },
+} as const;
 const timestamp = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta",
 });
@@ -37,66 +41,150 @@ export default async function Dashboard({ searchParams }: Props) {
   const report: Progress = data;
   const { notice } = await searchParams;
   const target = report.goal * 60;
+  const goalReached = report.seconds >= target;
   const nextCourse = report.courses.find(course => course.percent < 100);
-  return <>
-    <StudyHeader signedIn section="dashboard" />
-    <main id="konten" tabIndex={-1} className="study tabular-nums">
-      <div className="page-heading">
-        <h1>Halo{report.name ? `, ${report.name}` : ""}!</h1>
-        <p>Lihat progresmu dan pilih sesi belajar hari ini.</p>
-      </div>
-      <section className="practice dashboard-next">
-        <div>
-          <h2>{nextCourse?.title ?? "Belajar bahasa Inggris"}</h2>
-          <p>{nextCourse ? `${nextCourse.percent.toLocaleString("id-ID")}% materi selesai` : "Pilih kursus untuk sesi belajarmu berikutnya."}</p>
+  return (
+    <>
+      <StudyHeader signedIn section="dashboard" />
+      <main id="konten" tabIndex={-1} className="study tabular-nums">
+        <div className="dashboard-top">
+          <div className="page-heading">
+            <h1>Halo{report.name ? `, ${report.name}` : ""}!</h1>
+            <p>Lihat progresmu dan lanjutkan sesi belajar hari ini.</p>
+          </div>
+          <div className="dashboard-chips">
+            <span className="stat-chip chip-streak"><Icon name="flame" /> {report.streak} hari</span>
+            <span className="stat-chip chip-primary"><Icon name="bolt" /> {report.xp.toLocaleString("id-ID")} XP</span>
+          </div>
         </div>
-        <ButtonLink href={nextCourse ? `/courses/${nextCourse.slug}` : "/courses"}>
-          {nextCourse ? (nextCourse.percent > 0 ? "Lanjutkan kursus" : "Mulai kursus") : "Lihat kursus"} <Icon name="arrow" />
-        </ButtonLink>
-      </section>
-      <section className="study-progress progress-panel">
-        <h2>Belajar hari ini</h2>
-        <p>{duration(report.seconds)} dari {report.goal} menit (WIB){report.seconds >= target && " · Target tercapai!"}</p>
-        <progress aria-label="Target belajar harian" value={Math.min(target, report.seconds)} max={target} />
-        <GoalForm goal={report.goal} />
-      </section>
-      <dl className="stats">
-        <div><dt>Tingkat</dt><dd>{report.level === "A1" ? "Pemula (A1)" : report.level}</dd></div>
-        <div><dt>Total XP</dt><dd>{report.xp.toLocaleString("id-ID")}</dd></div>
-        <div><dt>Hari berturut-turut</dt><dd>{report.streak} hari</dd></div>
-        <div><dt>Rekor beruntun</dt><dd>{report.longest} hari</dd></div>
-      </dl>
-      <section className="practice practice-secondary">
-        <div><h2>Latihan kosakata</h2>
-          <p>{report.words.due} kata siap diulang dan {report.words.new} kata baru</p>
-        </div>
-        <ButtonLink href="/vocabulary" variant="secondary">Buka kosakata</ButtonLink>
-      </section>
-      <div className="grid md:grid-cols-2 gap-10 mb-10">
-        <section>
-          <h2 className="mb-5">Kursus saya</h2>
-          {!report.courses.length && <p>Mulai materi pertama untuk melihat progres kursusmu.</p>}
-          {report.courses.map(course => <div key={course.slug} className="study-progress my-5">
-            <div className="flex justify-between gap-3 mb-2">
-              <Link href={`/courses/${course.slug}`}>{course.title}</Link>
-              <span>{course.percent.toLocaleString("id-ID")}%</span>
+
+        <section className="practice dashboard-next">
+          <div className="dashboard-next-body">
+            <span className="stat-chip chip-primary" style={{ marginBottom: ".5rem" }}>
+              <Icon name="level" /> {report.level === "A1" ? "Pemula (A1)" : report.level}
+            </span>
+            <h2>{nextCourse?.title ?? "Belajar bahasa Inggris"}</h2>
+            <p>{nextCourse ? `${nextCourse.percent.toLocaleString("id-ID")}% materi selesai` : "Pilih kursus untuk sesi belajarmu berikutnya."}</p>
+            {nextCourse && (
+              <div className="study-progress" style={{ marginBottom: 0 }}>
+                <progress
+                  className={nextCourse.percent >= 100 ? "is-complete" : undefined}
+                  aria-label={`Progres ${nextCourse.title}`}
+                  value={nextCourse.percent}
+                  max={100}
+                />
+              </div>
+            )}
+          </div>
+          <ButtonLink href={nextCourse ? `/courses/${nextCourse.slug}` : "/courses"}>
+            {nextCourse ? (nextCourse.percent > 0 ? "Lanjutkan kursus" : "Mulai kursus") : "Lihat kursus"} <Icon name="arrow" />
+          </ButtonLink>
+        </section>
+
+        <section className="study-progress progress-panel">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2>Belajar hari ini</h2>
+            {goalReached && (
+              <span className="stat-chip chip-success"><Icon name="check" /> Target tercapai</span>
+            )}
+          </div>
+          <p>{duration(report.seconds)} dari {report.goal} menit (WIB)</p>
+          <progress
+            className={goalReached ? "is-complete" : undefined}
+            aria-label="Target belajar harian"
+            value={Math.min(target, report.seconds)}
+            max={target}
+          />
+          <GoalForm goal={report.goal} />
+        </section>
+
+        <dl className="stats-grid">
+          <div className="stat-tile">
+            <dt><Icon name="level" /> Tingkat</dt>
+            <dd>{report.level === "A1" ? "A1" : report.level}</dd>
+          </div>
+          <div className="stat-tile">
+            <dt><Icon name="bolt" /> Total XP</dt>
+            <dd>{report.xp.toLocaleString("id-ID")}</dd>
+          </div>
+          <div className="stat-tile">
+            <dt><Icon name="flame" /> Beruntun</dt>
+            <dd>{report.streak} hari</dd>
+          </div>
+          <div className="stat-tile">
+            <dt><Icon name="clock" /> Rekor terbaik</dt>
+            <dd>{report.longest} hari</dd>
+          </div>
+        </dl>
+
+        <section className="practice practice-secondary">
+          <div>
+            <h2>Latihan kosakata</h2>
+            <p>{report.words.due} kata siap diulang dan {report.words.new} kata baru</p>
+          </div>
+          <ButtonLink href="/vocabulary" variant="secondary"><Icon name="cards" /> Buka kosakata</ButtonLink>
+        </section>
+
+        <div className="grid md:grid-cols-2 gap-8 my-8">
+          <section className="progress-panel">
+            <h2 className="mb-4">Kursus saya</h2>
+            {!report.courses.length && <p>Mulai materi pertama untuk melihat progres kursusmu.</p>}
+            {report.courses.map(course => (
+              <div key={course.slug} className="study-progress my-4">
+                <div className="flex justify-between gap-3 mb-1">
+                  <Link href={`/courses/${course.slug}`} className="font-bold text-ink hover:text-primary">{course.title}</Link>
+                  <span className="font-bold text-sm">{course.percent.toLocaleString("id-ID")}%</span>
+                </div>
+                <progress
+                  className={course.percent >= 100 ? "is-complete" : undefined}
+                  value={course.percent}
+                  max={100}
+                  aria-label={course.title}
+                />
+              </div>
+            ))}
+            <div className="mt-4">
+              <ButtonLink href="/courses" variant="secondary">Lihat semua kursus</ButtonLink>
             </div>
-            <progress value={course.percent} max={100} aria-label={course.title} />
-          </div>)}
-          <ButtonLink href="/courses" variant="secondary">Lihat kursus</ButtonLink>
-        </section>
-        <section>
-          <h2 className="mb-5">Aktivitas terakhir</h2>
-          {!report.recent.length && <p>Belum ada aktivitas belajar.</p>}
-          <ol className="divide-y divide-line">{report.recent.map(item => <li key={item.id} className="pb-2 pt-3 first:pt-0">
-            <strong>{activities[item.activity_type]}{item.title && ` · ${item.title}`}</strong>
-            <p className="text-sm"><time dateTime={item.created_at}>{timestamp.format(new Date(item.created_at))} WIB</time>
-              {" · "}{duration(item.duration_seconds)} · +{item.xp_earned} XP</p>
-          </li>)}</ol>
-        </section>
-      </div>
-      {notice === "logout" && <p role="alert">Belum berhasil keluar. Coba lagi.</p>}
-      <form action={logout}><button className="button secondary">Keluar</button></form>
-    </main>
-  </>;
+          </section>
+
+          <section className="progress-panel">
+            <h2 className="mb-3">Aktivitas terakhir</h2>
+            {!report.recent.length && <p>Belum ada aktivitas belajar.</p>}
+            <ol className="divide-y divide-line">
+              {report.recent.map(item => {
+                const meta = activities[item.activity_type];
+                return (
+                  <li key={item.id} className="activity-row">
+                    <span className={`activity-icon ${meta.tone}`} aria-hidden="true">
+                      <Icon name={meta.icon} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <strong className="block text-sm font-extrabold text-ink">
+                        {meta.label}{item.title ? ` — ${item.title}` : ""}
+                      </strong>
+                      <p className="text-xs m-0">
+                        <time dateTime={item.created_at}>{timestamp.format(new Date(item.created_at))} WIB</time>
+                        {" · "}{duration(item.duration_seconds)}
+                        {" · "}<span className="font-bold text-streak">+{item.xp_earned} XP</span>
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        </div>
+
+        <div className="dashboard-footer-bar">
+          {notice === "logout" && <p role="alert" className="mr-auto">Belum berhasil keluar. Coba lagi.</p>}
+          <form action={logout}>
+            <button type="submit" className="button secondary">
+              <Icon name="logout" /> Keluar
+            </button>
+          </form>
+        </div>
+      </main>
+    </>
+  );
 }

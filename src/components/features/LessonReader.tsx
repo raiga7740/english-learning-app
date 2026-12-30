@@ -28,9 +28,9 @@ export async function LessonReader({ params, preview }: { params: LessonParams; 
         <div className="page-heading reader-heading">
           <h1>{lesson.title}</h1>
           <div className="lesson-meta">
-            {preview && <span className="lesson-badge">Pratinjau gratis</span>}
-            <span><Icon name="level" /> {course.level === "A1" ? "Pemula (A1)" : course.level}</span>
-            <span><Icon name="clock" /> {lesson.duration_minutes} menit</span>
+            {preview && <span className="stat-chip chip-success">Pratinjau gratis</span>}
+            <span className="stat-chip chip-primary"><Icon name="level" /> {course.level === "A1" ? "Pemula (A1)" : course.level}</span>
+            <span className="stat-chip"><Icon name="clock" /> {lesson.duration_minutes} menit</span>
           </div>
         </div>
         {lesson.content_md && <article className="reading"><Markdown skipHtml>{lesson.content_md}</Markdown></article>}
@@ -50,7 +50,7 @@ export async function LessonReader({ params, preview }: { params: LessonParams; 
         <section>
           <h2>Kosakata</h2>
           {!words.length && <p>Belum ada kosakata untuk materi ini.</p>}
-          <ul>
+          <ul className="word-list">
             {words.map((word) => {
               const src = audioSource(word.audio_url);
               return (

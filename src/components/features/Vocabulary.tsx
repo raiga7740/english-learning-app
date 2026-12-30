@@ -5,9 +5,16 @@ import { useRouter } from "next/navigation";
 import { reviewWord } from "@/actions/study";
 import { audioSource } from "@/lib/audio";
 import { ratings, type Word } from "@/lib/vocabulary";
+import { Icon } from "@/components/ui/Icon";
 import { AudioBar } from "./AudioBar";
 
 const date = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" });
+const ratingHints: Record<number, string> = {
+  1: "Ulangi besok",
+  3: "Agak sulit",
+  4: "Ingat baik",
+  5: "Sangat mudah",
+};
 
 function Player({ word }: { word: Word }) {
   const src = audioSource(word.audio_url);
@@ -56,32 +63,60 @@ function Flashcard({ word, onSaved, close }: {
     });
   }
 
-  return <section aria-busy={pending}>
-    <button className="flip" ref={flip} onClick={() => setBack(!back)} disabled={pending}>
-      <span className="face" key={String(back)} aria-live="polite">
-        <span>{word.level} · <span lang="en">{word.part_of_speech}</span></span>
-        <strong lang={back ? "id" : "en"}>{back ? word.meaning_id : word.word}</strong>
-        {back ? <>
-          <span lang="en">{word.word}</span>
-          {word.example_en && <span lang="en">{word.example_en}</span>}
-          {word.example_id && <span>{word.example_id}</span>}
-        </> : <span>{word.phonetic}</span>}
-        <span className="font-bold underline underline-offset-4">{back ? "Lihat kata" : "Balik kartu"}</span>
-      </span>
-    </button>
-    <Player word={word} />
-    {back && <fieldset disabled={pending} className="mt-6">
-      <legend className="mb-3 font-bold">Seberapa mudah kamu mengingat artinya?</legend>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {ratings.map(({ quality, label }) =>
-          <button className="button secondary w-full" key={quality} onClick={event => rate(quality, event.timeStamp)}>{label}</button>)}
-      </div>
-      <p>Pilih Lagi jika belum ingat. Kartu akan kembali besok.</p>
-    </fieldset>}
-    {pending && <p role="status">Menyimpan penilaian…</p>}
-    {error && <p role="alert">{error} <a href="/vocabulary">Muat ulang</a></p>}
-    <button className="button secondary mt-5" disabled={pending} onClick={close}>Akhiri sesi</button>
-  </section>;
+  return (
+    <section aria-busy={pending}>
+      <button
+        type="button"
+        className="flip"
+        data-side={back ? "back" : "front"}
+        ref={flip}
+        onClick={() => setBack(!back)}
+        disabled={pending}
+      >
+        <span className="face" key={String(back)} aria-live="polite">
+          <span className="face-meta">
+            {word.level} <span aria-hidden="true">·</span> <span lang="en">{word.part_of_speech}</span>
+          </span>
+          <strong lang={back ? "id" : "en"}>{back ? word.meaning_id : word.word}</strong>
+          {back ? (
+            <>
+              <span lang="en" className="font-bold text-primary-hover">{word.word}</span>
+              {word.example_en && <span lang="en" className="text-base font-medium text-ink">{word.example_en}</span>}
+              {word.example_id && <span className="text-sm text-muted">{word.example_id}</span>}
+            </>
+          ) : (
+            <span className="text-base font-medium text-muted">{word.phonetic}</span>
+          )}
+          <span className="face-hint">{back ? "Ketuk untuk melihat kata" : "Ketuk untuk melihat arti"}</span>
+        </span>
+      </button>
+      <Player word={word} />
+      {back && (
+        <fieldset disabled={pending} className="mt-5">
+          <legend className="mb-3 font-extrabold text-ink">Seberapa mudah kamu mengingat artinya?</legend>
+          <div className="rating-grid">
+            {ratings.map(({ quality, label }) => (
+              <button
+                type="button"
+                className={`rating-btn rating-${quality}`}
+                key={quality}
+                onClick={event => rate(quality, event.timeStamp)}
+              >
+                <span>{label}</span>
+                <small>{ratingHints[quality]}</small>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-sm">Pilih Lagi jika belum ingat. Kartu akan kembali besok.</p>
+        </fieldset>
+      )}
+      {pending && <p role="status" className="mt-3 font-bold text-primary">Menyimpan penilaian…</p>}
+      {error && <p role="alert" className="mt-3">{error} <a href="/vocabulary">Muat ulang</a></p>}
+      <button type="button" className="button secondary mt-5" disabled={pending} onClick={close}>
+        Akhiri sesi
+      </button>
+    </section>
+  );
 }
 
 export function Vocabulary({ words }: { words: Word[] }) {
@@ -100,41 +135,84 @@ export function Vocabulary({ words }: { words: Word[] }) {
     router.refresh();
   }
 
-  if (queue.length && !card) return <section>
-    <h2 role="status">Sesi selesai</h2>
-    <p>{index} kartu dinilai. Kamu mendapat {xp} XP.</p>
-    <button className="button primary" onClick={close}>Kembali ke daftar</button>
-  </section>;
+  if (queue.length && !card) {
+    return (
+      <section className="quiz-score is-pass" style={{ textAlign: "center" }}>
+        <span className="stat-chip chip-success" style={{ marginBottom: ".75rem" }}>
+          <Icon name="check" /> Sesi selesai
+        </span>
+        <h2 role="status">{index} kartu sudah dinilai</h2>
+        <p>Kamu mendapatkan +{xp} XP dari sesi ini.</p>
+        <div className="mt-4">
+          <button type="button" className="button success-btn" onClick={close}>Kembali ke daftar</button>
+        </div>
+      </section>
+    );
+  }
 
-  if (card) return <div className="mx-auto max-w-xl">
-    <div className="study-progress">
-      <p role="status">Kartu {index + 1} dari {queue.length} · +{xp} XP</p>
-      <progress aria-label="Kartu dinilai" value={index} max={queue.length} />
-    </div>
-    <Flashcard close={close} key={card.id} word={card} onSaved={reward => {
-      setXp(xp + reward);
-      setIndex(index + 1);
-    }} />
-  </div>;
+  if (card) {
+    return (
+      <div className="mx-auto max-w-xl">
+        <div className="study-progress">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p role="status" className="m-0 font-bold text-ink">
+              Kartu {index + 1} dari {queue.length}
+            </p>
+            <span className="stat-chip chip-streak"><Icon name="bolt" /> +{xp} XP</span>
+          </div>
+          <progress aria-label="Kartu dinilai" value={index} max={queue.length} />
+        </div>
+        <Flashcard
+          close={close}
+          key={card.id}
+          word={card}
+          onSaved={reward => {
+            setXp(xp + reward);
+            setIndex(index + 1);
+          }}
+        />
+      </div>
+    );
+  }
 
-  if (!words.length) return <p>Belum ada kosakata. Periksa lagi setelah materi baru terbit.</p>;
-  return <>
-    <section className="practice">
-      <div>
-        <h2>{due} kata siap diulang · {ready.length - due} baru</h2>
-        <p>{ready.length ? "Dapatkan 1 XP saat pertama kali mengingat setiap kata." : "Semua kartu sudah dinilai. Lihat jadwal berikutnya di bawah."}</p>
-      </div>
-      {ready.length > 0 && <button className="button primary shrink-0" onClick={() => setQueue(ready)}>Mulai latihan</button>}
-    </section>
-    <h2 className="mb-4">Daftar kata</h2>
-    <ul>{words.map(word => <li className="word vocabulary-row" key={word.id}>
-      <div>
-        <strong className="text-xl" lang="en">{word.word}</strong> {word.phonetic}
-        <p>{word.meaning_id}</p>
-        <Player word={word} />
-      </div>
-      <span className="font-bold text-primary">{word.state === "new" ? "Baru" :
-        word.state === "due" ? "Siap diulang" : `Ulas ${date.format(new Date(word.next_review_at!))} WIB`}</span>
-    </li>)}</ul>
-  </>;
+  if (!words.length) return <p className="empty-state">Belum ada kosakata. Periksa lagi setelah materi baru terbit.</p>;
+
+  return (
+    <>
+      <section className="practice">
+        <div>
+          <div className="hero-pills" style={{ marginTop: 0, marginBottom: ".5rem" }}>
+            <span className="stat-chip chip-streak">{due} siap diulang</span>
+            <span className="stat-chip chip-primary">{ready.length - due} kata baru</span>
+          </div>
+          <h2>{ready.length ? "Siap melatih ingatanmu?" : "Semua kartu sudah terjadwal"}</h2>
+          <p>{ready.length ? "Dapatkan 1 XP saat pertama kali mengingat setiap kata." : "Lihat jadwal ulang berikutnya di daftar kata di bawah."}</p>
+        </div>
+        {ready.length > 0 && (
+          <button type="button" className="button primary shrink-0" onClick={() => setQueue(ready)}>
+            <Icon name="cards" /> Mulai latihan
+          </button>
+        )}
+      </section>
+      <h2 className="mb-3">Daftar kata</h2>
+      <ul className="word-list">
+        {words.map(word => (
+          <li className="word vocabulary-row" key={word.id}>
+            <div>
+              <h3 lang="en">{word.word} <span>{word.phonetic}</span></h3>
+              <p className="font-semibold text-ink">{word.meaning_id}</p>
+              <Player word={word} />
+            </div>
+            <span className={`stat-chip ${word.state === "due" ? "chip-streak" : word.state === "new" ? "chip-primary" : "chip-success"}`}>
+              {word.state === "new"
+                ? "Baru"
+                : word.state === "due"
+                  ? "Siap diulang"
+                  : `Ulas ${date.format(new Date(word.next_review_at!))} WIB`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }

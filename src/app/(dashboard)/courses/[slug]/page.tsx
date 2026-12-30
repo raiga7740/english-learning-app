@@ -28,15 +28,27 @@ export default async function SyllabusPage({ params }: { params: Promise<{ slug:
         {!lessons.length ? <p>Materi kursus ini belum tersedia.</p> : (
           <>
             <section className="study-progress progress-panel">
-              <h2>{done === lessons.length ? "Kursus selesai!" : "Progres belajar"}</h2>
-              <p>{done} dari {lessons.length} materi selesai · {percent.toLocaleString("id-ID")}%</p>
-              <progress aria-label="Progres kursus" value={done} max={lessons.length} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2>{done === lessons.length ? "Kursus selesai!" : "Progres belajar"}</h2>
+                <span className={`stat-chip ${done === lessons.length ? "chip-success" : "chip-primary"}`}>
+                  {percent.toLocaleString("id-ID")}%
+                </span>
+              </div>
+              <p>{done} dari {lessons.length} materi selesai</p>
+              <progress
+                className={done === lessons.length ? "is-complete" : undefined}
+                aria-label="Progres kursus"
+                value={done}
+                max={lessons.length}
+              />
             </section>
             <ol className="lesson-list">
               {lessons.map((item, i) => (
                 <li key={item.id}>
                   <Link className="lesson-row" href={`/courses/${slug}/${item.slug}`}>
-                    <span className="lesson-index" aria-hidden="true">{item.completed ? <Icon name="check" /> : String(i + 1).padStart(2, "0")}</span>
+                    <span className={`lesson-index ${item.completed ? "is-done" : ""}`} aria-hidden="true">
+                      {item.completed ? <Icon name="check" /> : i + 1}
+                    </span>
                     <span className="lesson-description">
                       <strong>{item.title}</strong>
                       <small>{item.duration_minutes} menit · {item.completed ? "Selesai" : `${item.xp_reward} XP`}</small>
@@ -53,7 +65,7 @@ export default async function SyllabusPage({ params }: { params: Promise<{ slug:
             <h2>Kuis kursus</h2>
             {quizzes.data.map((quiz) => (
               <Link key={quiz.id} className="lesson-row" href={`/quizzes/${quiz.id}`}>
-                <span className="lesson-index"><Icon name="check" /></span>
+                <span className="lesson-index"><Icon name="checkBox" /></span>
                 <span className="lesson-description">
                   <strong>{quiz.title}</strong>
                   <small>Batas lulus {quiz.passing_score}%</small>

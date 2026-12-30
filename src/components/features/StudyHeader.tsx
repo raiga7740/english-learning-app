@@ -24,12 +24,13 @@ export function StudyHeader({
   return (
     <header className="site-header">
       <div className="shell topbar">
-        <Link className="brand" lang="en" href="/">
+        <Link className="brand" lang="en" href="/" aria-label="English Learning App">
           <span className="brand-mark"><Icon name="book" /></span>
-          English Learning App
+          <span className="brand-name">English Learning App</span>
         </Link>
         {homePreview ? (
           <nav className="public-nav" aria-label="Navigasi utama">
+            <Link href="#latihan-cepat">Latihan cepat</Link>
             <Link href="#kurikulum">Kurikulum</Link>
             <Link href="#cara-belajar">Cara belajar</Link>
           </nav>
@@ -45,7 +46,7 @@ export function StudyHeader({
         {homePreview ? (
           <div className="header-actions">
             <Link className="button text-action" href="/login">Masuk</Link>
-            <ButtonLink href={homePreview} variant="secondary">Coba gratis <Icon name="arrow" /></ButtonLink>
+            <ButtonLink href={homePreview}>Coba gratis <Icon name="arrow" /></ButtonLink>
           </div>
         ) : !signedIn && !accountPage && (
           <ButtonLink href="/login" variant="secondary">Masuk</ButtonLink>

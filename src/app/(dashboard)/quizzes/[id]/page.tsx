@@ -45,29 +45,38 @@ export default async function QuizPage({ params, searchParams }: Props) {
     return (
       <>
         <StudyHeader signedIn section="courses" />
-        <main id="konten" tabIndex={-1} className="study reader quiz">
+        <main id="konten" tabIndex={-1} className="study reader quiz tabular-nums">
           {header}
-          <section className="quiz-score">
-            <h2>{result.is_passed ? "Lulus" : "Belum lulus"} · {result.score_percent.toLocaleString("id-ID")}%</h2>
-            <p>{result.total_correct} dari {result.total_questions} benar · Batas lulus {review.threshold}%</p>
-            <p>{result.duration_seconds} detik · {review.xp} XP diperoleh</p>
+          <section className={`quiz-score ${result.is_passed ? "is-pass" : "is-fail"}`}>
+            <span className={`stat-chip ${result.is_passed ? "chip-success" : "chip-streak"}`} style={{ marginBottom: ".75rem" }}>
+              <Icon name={result.is_passed ? "check" : "refresh"} />
+              {result.is_passed ? "Lulus kuis" : "Belum lulus"}
+            </span>
+            <h2>Skor {result.score_percent.toLocaleString("id-ID")}%</h2>
+            <p>{result.total_correct} dari {result.total_questions} jawaban benar (batas lulus {review.threshold}%)</p>
+            <p>Waktu {result.duration_seconds} detik · +{review.xp} XP diperoleh</p>
           </section>
           <h2>Pembahasan</h2>
-          <ol>
+          <ol className="quiz-review-list">
             {review.items.map((item, i) => (
-              <li key={item.question_id} className="quiz-review">
-                <h3>{i + 1}. {item.prompt}</h3>
-                <p className={item.correct ? "right" : "wrong"}>
-                  {item.correct ? "Benar" : "Salah"} · Jawabanmu: {item.selected}
-                </p>
-                {!item.correct && <p>Jawaban benar: <strong>{item.answer}</strong></p>}
-                <p>{item.explanation || "Pembahasan tambahan belum tersedia."}</p>
+              <li key={item.question_id} className={`quiz-review ${item.correct ? "is-right" : "is-wrong"}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span className={`stat-chip ${item.correct ? "chip-success" : "chip-danger"}`}>
+                    <Icon name={item.correct ? "check" : "close"} />
+                    {item.correct ? "Benar" : "Salah"}
+                  </span>
+                  <span className="text-sm font-bold text-muted">Soal {i + 1}</span>
+                </div>
+                <h3>{item.prompt}</h3>
+                <p><strong>Jawabanmu:</strong> {item.selected}</p>
+                {!item.correct && <p><strong>Jawaban benar:</strong> {item.answer}</p>}
+                <p className="text-sm">{item.explanation || "Pembahasan tambahan belum tersedia."}</p>
               </li>
             ))}
           </ol>
           <div className="quiz-actions">
-            <Link href={back} className="button secondary">{course ? "Silabus" : "Kursus"}</Link>
-            <Link href={`/quizzes/${id}`} className="button primary">Ulangi kuis</Link>
+            <Link href={back} className="button secondary">{course ? "Kembali ke silabus" : "Kursus"}</Link>
+            <Link href={`/quizzes/${id}`} className="button primary"><Icon name="refresh" /> Ulangi kuis</Link>
           </div>
         </main>
       </>
@@ -85,23 +94,38 @@ export default async function QuizPage({ params, searchParams }: Props) {
   return (
     <>
       <StudyHeader signedIn section="courses" />
-      <main id="konten" tabIndex={-1} className="study reader quiz">
+      <main id="konten" tabIndex={-1} className="study reader quiz tabular-nums">
         {header}
         <div className="quiz-panel">
           <p>{quiz.description}</p>
-          <p className="quiz-meta">{items.length} soal · Batas lulus {quiz.passing_score}% · {quiz.xp_reward} XP saat pertama lulus</p>
+          <div className="quiz-meta">
+            <span className="stat-chip chip-primary">{items.length} soal</span>
+            <span className="stat-chip">Batas lulus {quiz.passing_score}%</span>
+            <span className="stat-chip chip-streak"><Icon name="bolt" /> {quiz.xp_reward} XP saat pertama lulus</span>
+          </div>
           <QuizPlayer key={id} quizId={id} items={items} />
         </div>
-        <section>
-          <h2>Riwayat terbaru</h2>
-          {!history.data.length && <p>Setelah kuis dikumpulkan, hasilnya akan muncul di sini.</p>}
-          {history.data.map((row) => (
-            <Link key={row.id} className="text-link" prefetch={false} href={`/quizzes/${id}?attempt=${row.id}`}>
-              {new Date(row.submitted_at).toLocaleString("id-ID", {
-                timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short",
-              })} WIB · {row.score_percent}% · {row.is_passed ? "Lulus" : "Belum lulus"}
-            </Link>
-          ))}
+        <section className="mt-8">
+          <h2 className="mb-3">Riwayat terbaru</h2>
+          {!history.data.length && <p className="empty-state">Setelah kuis dikumpulkan, hasilnya akan muncul di sini.</p>}
+          <div className="lesson-list">
+            {history.data.map((row) => (
+              <Link key={row.id} className="lesson-row" prefetch={false} href={`/quizzes/${id}?attempt=${row.id}`}>
+                <span className={`lesson-index ${row.is_passed ? "is-done" : ""}`} aria-hidden="true">
+                  <Icon name={row.is_passed ? "check" : "refresh"} />
+                </span>
+                <span className="lesson-description">
+                  <strong>{row.score_percent}% — {row.is_passed ? "Lulus" : "Belum lulus"}</strong>
+                  <small>
+                    {new Date(row.submitted_at).toLocaleString("id-ID", {
+                      timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short",
+                    })} WIB
+                  </small>
+                </span>
+                <Icon name="arrow" />
+              </Link>
+            ))}
+          </div>
         </section>
       </main>
     </>
