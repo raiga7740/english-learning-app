@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
@@ -11,7 +11,11 @@ const jakarta = localFont({
   display: "swap",
 });
 
+export const viewport: Viewport = { themeColor: "#2446cc" };
+
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: "Belajar Inggris", statusBarStyle: "default" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
   title: {
     default: "Belajar bahasa Inggris dari dasar | English Learning App",
     template: "%s | English Learning App",
