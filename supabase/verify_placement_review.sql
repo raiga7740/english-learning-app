@@ -1,4 +1,4 @@
--- Run after 007 with a development learner and the original course seed.
+-- Run after 009 with a development learner and the original course seed.
 begin;
 do $$
 declare
@@ -42,6 +42,9 @@ begin
     into mid_answers from public.quiz_questions q where q.quiz_id=quiz;
   select q.id,jsonb_build_object(q.id,o.id) into question,wrong from public.quiz_questions q
     join public.quiz_options o on o.question_id=q.id and not o.is_correct where q.quiz_id=quiz limit 1;
+  set local role authenticated;
+  perform public.save_vocabulary((select id from public.vocabularies limit 1));
+  reset role;
   select id,revision into word_id,rev from public.vocabulary_queue limit 1;
   if word_id is null then raise exception 'Seed a course first'; end if;
   update public.user_vocabulary_progress set next_review_at=now()-interval '1 day'

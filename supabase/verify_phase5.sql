@@ -48,6 +48,7 @@ begin
 
   set local role authenticated;
   before_seconds := (public.learning_dashboard()->>'seconds')::bigint;
+  perform public.save_vocabulary(word_key);
   if not (public.vocabulary_list() @> jsonb_build_array(jsonb_build_object('id',word_key,'state','new')))
   then raise exception 'Missing new card'; end if;
   begin
@@ -105,7 +106,7 @@ begin
   then raise exception 'RLS inactive. Run in a normal PostgreSQL session as postgres'; end if;
   if exists(select 1 from public.user_vocabulary_progress where vocabulary_id=word_key)
     or exists(select 1 from public.study_activity_logs where reference_id=word_key)
-    or not exists(select 1 from public.vocabulary_queue where id=word_key and state='new')
+    or exists(select 1 from public.vocabulary_queue where id=word_key)
   then raise exception 'Cross-account access'; end if;
   reset role;
 end;
