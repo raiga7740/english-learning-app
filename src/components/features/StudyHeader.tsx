@@ -25,7 +25,7 @@ export function StudyHeader({
   return (
     <header className="site-header">
       <div className="shell topbar">
-        <Link className="brand" lang="en" href="/" aria-label="English Learning App">
+        <Link className="brand" prefetch={accountPage ? false : null} lang="en" href="/" aria-label="English Learning App">
           <span className="brand-mark"><Icon name="book" /></span>
           <span className="brand-name">English Learning App</span>
         </Link>

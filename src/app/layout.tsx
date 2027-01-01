@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { OfflineBanner } from "@/components/features/OfflineBanner";
+import { ServiceWorkerRegister } from "@/components/features/ServiceWorkerRegister";
 import "./globals.css";
 
 const jakarta = localFont({
@@ -28,11 +30,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="id" className={jakarta.variable}>
       <body>
         <a className="skip-link" href="#konten">Lewati ke konten</a>
+        <ServiceWorkerRegister />
+        <OfflineBanner />
         {children}
         <footer className="site-footer">
           <div className="shell footer-inner">
-            <Link href="/" lang="en">English Learning App</Link>
-            <Link href="/courses">Katalog kursus</Link>
+            <Link prefetch={false} href="/" lang="en">English Learning App</Link>
+            <Link prefetch={false} href="/courses">Katalog kursus</Link>
           </div>
         </footer>
       </body>

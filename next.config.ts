@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
         { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
       ],
     }, {
+      source: "/sw.js",
+      headers: [
+        { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        { key: "Service-Worker-Allowed", value: "/" },
+      ],
+    }, {
       // Keep confirmation tokens out of referrers, including same-origin redirects.
       source: "/auth/confirm",
       headers: [{ key: "Referrer-Policy", value: "no-referrer" }],

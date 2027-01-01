@@ -7,7 +7,7 @@ const privatePaths = [
   "/courses/first-conversations", "/courses/first-conversations/greetings",
 ];
 const publicPaths = [
-  "/", "/login", "/register", "/courses", "/courses/",
+  "/", "/offline", "/login", "/register", "/courses", "/courses/",
   "/courses/preview/first-conversations/greetings",
 ];
 
