@@ -635,6 +635,53 @@
     color: var(--color-muted);
     font-size: .825rem;
   }
+  .learning-path {
+    gap: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    padding: .375rem;
+  }
+  .learning-path li {
+    position: relative;
+  }
+  .learning-path li::before {
+    content: "";
+    position: absolute;
+    left: calc(2.0625rem - 1px);
+    inset-block: 0;
+    width: 2px;
+    background: var(--color-line);
+    pointer-events: none;
+  }
+  .learning-path li:first-child::before { top: 50%; }
+  .learning-path li:last-child::before { bottom: 50%; }
+  .learning-path .lesson-row {
+    padding: 1.125rem .75rem;
+    border: 0;
+    background: transparent;
+    scroll-margin-top: 10rem;
+  }
+  .learning-path .lesson-row:hover { background: var(--color-canvas); }
+  .learning-path .lesson-index {
+    position: relative;
+    background: var(--color-surface);
+    border-color: var(--color-line);
+    color: var(--color-muted);
+  }
+  .learning-path .is-done {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: var(--color-surface);
+  }
+  .learning-path [data-state="done"] b { color: var(--color-success-hover); }
+  .learning-path [aria-current] { background: var(--color-soft); }
+  .learning-path [aria-current] :is(b, small) { color: var(--color-primary-hover); }
+  .learning-path [aria-current] .lesson-index {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-surface);
+  }
   .featured-lesson {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     border-color: var(--color-soft-border);

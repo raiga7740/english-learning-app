@@ -1,3 +1,4 @@
+import { levelLabel } from "@/lib/levels";
 import Link from "next/link";
 import { StudyHeader } from "@/components/features/StudyHeader";
 import { Icon } from "@/components/ui/Icon";
@@ -14,16 +15,17 @@ export default async function SyllabusPage({ params }: { params: Promise<{ slug:
     .eq("course_id", course.id).eq("is_published", true).order("created_at");
   if (quizzes.error) throw new Error("Daftar kuis tidak dapat dimuat.");
   const done = lessons.filter((item) => item.completed).length;
+  const current = lessons.findIndex(item => !item.completed);
   const percent = lessons.length ? Math.round(done / lessons.length * 10000) / 100 : 0;
 
   return (
     <>
       <StudyHeader signedIn section="courses" />
-      <main id="konten" tabIndex={-1} className="study">
+      <main id="konten" tabIndex={-1} className="study tabular-nums">
         <Link className="text-link back-link" href="/courses"><Icon name="previous" /> Katalog kursus</Link>
         <div className="page-heading">
           <h1>{course.title}</h1>
-          <p>{course.level === "A1" ? "Pemula (A1)" : `Tingkat ${course.level}`} · {course.description}</p>
+          <p>{levelLabel(course.level)} · {course.description}</p>
         </div>
         {!lessons.length ? <p>Materi kursus ini belum tersedia.</p> : (
           <>
@@ -42,16 +44,21 @@ export default async function SyllabusPage({ params }: { params: Promise<{ slug:
                 max={lessons.length}
               />
             </section>
-            <ol className="lesson-list">
+            <h2 className="mb-4">Peta belajar</h2>
+            <ol className="lesson-list learning-path">
               {lessons.map((item, i) => (
-                <li key={item.id}>
-                  <Link className="lesson-row" href={`/courses/${slug}/${item.slug}`}>
+                <li key={item.id} data-state={item.completed ? "done" : i === current ? "current" : "next"}>
+                  <Link className="lesson-row" aria-current={i === current ? "step" : undefined} href={`/courses/${slug}/${item.slug}`}>
                     <span className={`lesson-index ${item.completed ? "is-done" : ""}`} aria-hidden="true">
-                      {item.completed ? <Icon name="check" /> : i + 1}
+                      {item.completed ? <Icon name="check" /> : i === current ? <Icon name="play" /> : i + 1}
                     </span>
                     <span className="lesson-description">
                       <strong>{item.title}</strong>
-                      <small>{item.duration_minutes} menit · {item.completed ? "Selesai" : `${item.xp_reward} XP`}</small>
+                      <small>
+                        <b>{item.completed ? "Selesai" : i === current ? (done ? "Lanjutkan" : "Mulai di sini") : "Belum dimulai"}</b>
+                        {" · "}<span className="whitespace-nowrap">{item.duration_minutes} menit</span>
+                        {!item.completed && <span className="whitespace-nowrap"> · {item.xp_reward} XP</span>}
+                      </small>
                     </span>
                     <Icon name="arrow" />
                   </Link>
