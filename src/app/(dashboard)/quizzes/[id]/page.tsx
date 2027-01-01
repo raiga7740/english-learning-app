@@ -1,5 +1,7 @@
+import { QuizFeedback } from "@/components/features/QuizFeedback";
+import { englishChoices, placementId } from "@/lib/practice";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { playerItems, validId, type QuizReview } from "@/lib/quiz";
 import { StudyHeader } from "@/components/features/StudyHeader";
@@ -18,6 +20,8 @@ export default async function QuizPage({ params, searchParams }: Props) {
   const { id } = await params;
   const { attempt } = await searchParams;
   if (!validId(id) || (attempt !== undefined && !validId(attempt))) notFound();
+
+  if (id === placementId) redirect(attempt ? `/placement?attempt=${attempt}` : "/placement?ulang=1");
 
   const { data: quiz, error } = await client.from("quizzes")
     .select("title,description,passing_score,xp_reward,course_id")
@@ -56,24 +60,7 @@ export default async function QuizPage({ params, searchParams }: Props) {
             <p>{result.total_correct} dari {result.total_questions} jawaban benar (batas lulus {review.threshold}%)</p>
             <p>Waktu {result.duration_seconds} detik · +{review.xp} XP diperoleh</p>
           </section>
-          <h2>Pembahasan</h2>
-          <ol className="quiz-review-list">
-            {review.items.map((item, i) => (
-              <li key={item.question_id} className={`quiz-review ${item.correct ? "is-right" : "is-wrong"}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <span className={`stat-chip ${item.correct ? "chip-success" : "chip-danger"}`}>
-                    <Icon name={item.correct ? "check" : "close"} />
-                    {item.correct ? "Benar" : "Salah"}
-                  </span>
-                  <span className="text-sm font-bold text-muted">Soal {i + 1}</span>
-                </div>
-                <h3>{item.prompt}</h3>
-                <p><strong>Jawabanmu:</strong> {item.selected}</p>
-                {!item.correct && <p><strong>Jawaban benar:</strong> {item.answer}</p>}
-                <p className="text-sm">{item.explanation || "Pembahasan tambahan belum tersedia."}</p>
-              </li>
-            ))}
-          </ol>
+          <QuizFeedback items={review.items} english={englishChoices(id)} />
           <div className="quiz-actions">
             <Link href={back} className="button secondary">{course ? "Kembali ke silabus" : "Kursus"}</Link>
             <Link href={`/quizzes/${id}`} className="button primary"><Icon name="refresh" /> Ulangi kuis</Link>

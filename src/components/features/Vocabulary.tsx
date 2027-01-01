@@ -91,7 +91,13 @@ function Flashcard({ word, onSaved, close }: {
         </span>
       </button>
       <Player word={word} />
-      {back && (
+      {back && word.state === "scheduled" && (
+        <div className="mt-4">
+          <p>Latihan tambahan ini tidak mengubah jadwal pengulangan.</p>
+          <button type="button" className="button primary" onClick={() => onSaved(0)}>Lanjut</button>
+        </div>
+      )}
+      {back && word.state !== "scheduled" && (
         <fieldset disabled={pending} className="mt-5">
           <legend className="mb-3 font-extrabold text-ink">Seberapa mudah kamu mengingat artinya?</legend>
           <div className="rating-grid">
@@ -119,9 +125,9 @@ function Flashcard({ word, onSaved, close }: {
   );
 }
 
-export function Vocabulary({ words }: { words: Word[] }) {
+export function Vocabulary({ words, focused = false }: { words: Word[]; focused?: boolean }) {
   const router = useRouter();
-  const [queue, setQueue] = useState<Word[]>([]);
+  const [queue, setQueue] = useState<Word[]>(focused ? words : []);
   const [index, setIndex] = useState(0);
   const [xp, setXp] = useState(0);
   const card = queue[index];
@@ -135,17 +141,21 @@ export function Vocabulary({ words }: { words: Word[] }) {
     router.refresh();
   }
 
+  if (focused && !queue.length) {
+    return <p role="status">Sesi selesai. Kamu bisa kembali ke ulasan.</p>;
+  }
+
   if (queue.length && !card) {
     return (
       <section className="quiz-score is-pass" style={{ textAlign: "center" }}>
         <span className="stat-chip chip-success" style={{ marginBottom: ".75rem" }}>
           <Icon name="check" /> Sesi selesai
         </span>
-        <h2 role="status">{index} kartu sudah dinilai</h2>
+        <h2 role="status">{index} kartu {focused ? "sudah dilatih" : "sudah dinilai"}</h2>
         <p>Kamu mendapatkan +{xp} XP dari sesi ini.</p>
-        <div className="mt-4">
+        {!focused && <div className="mt-4">
           <button type="button" className="button success-btn" onClick={close}>Kembali ke daftar</button>
-        </div>
+        </div>}
       </section>
     );
   }
