@@ -2,12 +2,13 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
-type Section = "dashboard" | "courses" | "vocabulary";
+type Section = "dashboard" | "courses" | "vocabulary" | "profile";
 
 const studyLinks: { section: Section; href: string; label: string }[] = [
   { section: "dashboard", href: "/dashboard", label: "Dasbor" },
   { section: "courses", href: "/courses", label: "Kursus" },
   { section: "vocabulary", href: "/vocabulary", label: "Kosakata" },
+  { section: "profile", href: "/profile", label: "Profil" },
 ];
 
 export function StudyHeader({

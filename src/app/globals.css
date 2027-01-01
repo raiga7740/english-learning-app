@@ -1061,6 +1061,36 @@
     margin-bottom: .25rem;
   }
 
+  .study-day {
+    display: grid;
+    place-items: center;
+    min-height: 2rem;
+    border-radius: .5rem;
+  }
+  .study-day > span[aria-hidden] {
+    display: flex;
+    align-items: center;
+    gap: .2rem;
+  }
+  .study-day.bg-primary > span[aria-hidden]::after {
+    content: "";
+    width: .25rem;
+    height: .25rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .study-day[aria-current] {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 1px;
+  }
+  .topbar:has(.study-nav) .brand {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  html:has(.study-nav) {
+    scroll-padding-top: 8rem;
+  }
+
   /* Custom Audio Player */
   .audio-bar {
     display: flex;
@@ -1572,7 +1602,12 @@
     .public-nav { display: none; }
     .topbar:has(.study-nav) { flex-wrap: wrap; justify-content: flex-start; padding-block: .625rem .375rem; gap: .375rem 0; }
     .study-nav { flex-basis: 100%; gap: .25rem; }
-    .study-nav a { font-size: .8125rem; min-height: 2.5rem; padding-inline: .75rem; }
+    .study-nav a {
+      flex: 1 0 auto;
+      justify-content: center;
+      font-size: .8125rem;
+      padding-inline: .375rem;
+    }
     .hero { grid-template-columns: 1fr; gap: 1.5rem; padding-block: 1.75rem 2rem; }
     .hero h1 { font-size: clamp(2.15rem, 9vw, 3.25rem); }
     .intro { margin-block: .9375rem 1.25rem; }

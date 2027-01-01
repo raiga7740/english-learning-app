@@ -30,6 +30,7 @@ export async function completeLesson(
   const coursePath = `/courses/${slug}`;
   revalidatePath(coursePath, "layout");
   revalidatePath("/dashboard");
+  revalidatePath("/profile");
   const next = lessons.slice(index + 1).find((item) => !item.completed);
   redirect(next ? `${coursePath}/${next.slug}` : coursePath);
 }

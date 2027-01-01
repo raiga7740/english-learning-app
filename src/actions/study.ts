@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/server";
 import { validId } from "@/lib/quiz";
+import { parseDisplayName } from "@/lib/profile";
 import { parseGoal, validReview } from "@/lib/vocabulary";
 
 export async function reviewWord(id: string, revision: number, quality: number, seconds: number) {
@@ -18,7 +19,9 @@ export async function reviewWord(id: string, revision: number, quality: number, 
   }
   if (error || typeof data !== "number") return { error: "Penilaian belum terkonfirmasi. Coba lagi." };
   revalidatePath("/dashboard");
+  revalidatePath("/profile");
   revalidatePath("/vocabulary");
+  revalidatePath("/review");
   return { xp: data };
 }
 
@@ -30,5 +33,22 @@ export async function saveGoal(_previous: string, form: FormData) {
     .eq("id", user.id).select("daily_goal_minutes").single();
   if (error) return "Target belum tersimpan. Coba lagi.";
   revalidatePath("/dashboard");
+  revalidatePath("/profile");
   return "Target harian tersimpan.";
+}
+
+export async function saveProfile(_previous: string, form: FormData) {
+  const { client, user } = await requireUser();
+  const name = parseDisplayName(form.get("name"));
+  const goal = parseGoal(form.get("minutes"));
+  if (!name) return "Isi nama dengan huruf atau angka, maksimal 100 karakter.";
+  if (!goal) return "Masukkan bilangan bulat dari 1 sampai 1.440 menit.";
+
+  const { error } = await client.from("profiles")
+    .update({ full_name: name, daily_goal_minutes: goal })
+    .eq("id", user.id).select("id").single();
+  if (error) return "Perubahan belum tersimpan. Coba lagi.";
+  revalidatePath("/dashboard");
+  revalidatePath("/profile");
+  return "Profil tersimpan.";
 }
