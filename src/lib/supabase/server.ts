@@ -31,3 +31,9 @@ export const requireUser = cache(async () => {
   if (error || !data.user) redirect("/login");
   return { client, user: data.user };
 });
+
+export async function afterAuthentication(client: Awaited<ReturnType<typeof createClient>>, id: string) {
+  const { data } = await client.from("profiles").select("onboarding_completed_at").eq("id", id).single();
+  // If the profile read failed, let the dashboard request retry through proxy.
+  return data?.onboarding_completed_at === null ? "/onboarding" : "/dashboard";
+}

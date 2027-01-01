@@ -40,3 +40,24 @@ export async function activityCalendar(
   }
   return dates.map(date => ({ date, active: totals.has(date), seconds: totals.get(date) ?? 0 }));
 }
+
+export const dailyGoals = [
+  { minutes: 5, label: "Santai" },
+  { minutes: 10, label: "Rutin" },
+  { minutes: 15, label: "Fokus" },
+  { minutes: 20, label: "Intensif" },
+];
+
+export function onboardingPath(destination: unknown) {
+  switch (destination) {
+    case "placement": return "/placement";
+    case "start_a1": return "/courses/first-conversations/greetings";
+    case "dashboard": return "/dashboard";
+    default: return null;
+  }
+}
+
+export function optionalName(value: unknown) {
+  if (value === null || (typeof value === "string" && !value.trim())) return undefined;
+  return parseDisplayName(value);
+}

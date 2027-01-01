@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { validId } from "@/lib/quiz";
-import { parseDisplayName } from "@/lib/profile";
+import { onboardingPath, optionalName, parseDisplayName } from "@/lib/profile";
 import { parseGoal, validReview } from "@/lib/vocabulary";
 
 export async function saveWord(id: string) {
@@ -63,4 +64,30 @@ export async function saveProfile(_previous: string, form: FormData) {
   revalidatePath("/dashboard");
   revalidatePath("/profile");
   return "Profil tersimpan.";
+}
+
+export async function completeOnboarding(form: FormData) {
+  const { client, user } = await requireUser();
+  const destination = form.get("destination");
+  const path = onboardingPath(destination);
+  if (!path) return "Pilih titik mulai yang tersedia.";
+  const name = optionalName(form.get("name"));
+  const minutes = parseGoal(form.get("minutes"));
+  if (name === null) return "Isi nama dengan huruf atau angka, maksimal 100 karakter.";
+  if (!minutes) return "Pilih target antara 1 dan 1.440 menit.";
+
+  const { data, error } = await client.from("profiles").update({
+    onboarding_completed_at: new Date().toISOString(),
+    ...(destination !== "dashboard" && {
+      onboarding_destination: destination,
+      daily_goal_minutes: minutes,
+      ...(name && { full_name: name }),
+    }),
+  }).eq("id", user.id).is("onboarding_completed_at", null).select("id").maybeSingle();
+  if (error) return "Pilihan belum tersimpan. Coba lagi.";
+  if (!data) redirect("/dashboard");
+  revalidatePath("/dashboard");
+  revalidatePath("/profile");
+  revalidatePath("/onboarding");
+  redirect(path);
 }

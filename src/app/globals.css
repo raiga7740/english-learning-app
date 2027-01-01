@@ -841,7 +841,7 @@
     font-size: .9rem;
     font-weight: 700;
   }
-  .account-form input {
+  .account-form input, .onboarding #nickname {
     width: 100%;
     min-width: 0;
     min-height: 3.125rem;
@@ -1766,5 +1766,41 @@
   .word-dialog .button {
     width: 100%;
     opacity: 1;
+  }
+}
+
+@layer components {
+  .onboarding {
+    max-width: 32rem;
+  }
+  .onboarding .study-progress, .onboarding progress {
+    margin-top: 0;
+  }
+  .onboarding h1 {
+    font-size: clamp(1.875rem, 5vw, 2.375rem);
+    margin-bottom: .75rem;
+  }
+  .onboarding #nickname {
+    margin-top: .5rem;
+  }
+  .goal-choice {
+    width: 100%;
+    min-height: 5.25rem;
+    padding-inline: clamp(.625rem, 3vw, 1.25rem);
+    text-align: left;
+    justify-content: space-between;
+  }
+  .goal-choice[aria-pressed="true"] {
+    background: var(--color-soft);
+    color: var(--color-primary-hover);
+    border-color: var(--color-primary);
+  }
+  .onboarding .text-action, .onboarding .secondary:not(.goal-choice) {
+    padding-inline: .875rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .onboarding :is(.button, .lesson-row):active:enabled {
+      transform: none;
+    }
   }
 }

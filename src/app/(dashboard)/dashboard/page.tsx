@@ -39,14 +39,17 @@ type Progress = {
 export const metadata = { title: "Dasbor belajar" };
 
 export default async function Dashboard({ searchParams }: Props) {
-  const { client } = await requireUser();
-  const [{ data, error }, queue, { courses, summaries }] = await Promise.all([
+  const { client, user } = await requireUser();
+  const [{ data, error }, queue, { courses, summaries }, profile] = await Promise.all([
     client.rpc("learning_dashboard"), client.rpc("review_queue"), getCurriculum(client),
+    client.from("profiles").select("onboarding_destination").eq("id", user.id).single(),
   ]);
   const practice = queue.error ? null : reviewQueue(queue.data);
   if (error || !data) throw new Error("Progres belum dapat dimuat.");
   const report: Progress = data;
   const { notice } = await searchParams;
+  const skipped = profile.data?.onboarding_destination === null && !report.recent.length
+    && !report.words.new && !report.words.due && !report.courses.length;
   const target = report.goal * 60;
   const goalReached = report.seconds >= target;
   const nextCourse = report.courses
@@ -96,7 +99,8 @@ export default async function Dashboard({ searchParams }: Props) {
           <Link className="lesson-row" href="/placement">
             <span className="lesson-index"><Icon name="level" /></span>
             <span className="lesson-description">
-              <strong>Tes penempatan</strong><small>Temukan titik awal di A1 atau A2</small>
+              <strong>{skipped ? "Belum yakin mulai dari mana?" : "Tes penempatan"}</strong>
+              <small>{skipped ? "Ikuti tes penempatan · 10 soal" : "Temukan titik awal di A1 atau A2"}</small>
             </span>
             <Icon name="next" />
           </Link>

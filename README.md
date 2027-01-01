@@ -28,7 +28,7 @@ Keduanya dapat dilihat klien. Jangan gunakan secret key, kunci administratif, ka
 Pastikan ID proyek benar. Cadangkan database yang sudah berisi data dan periksa migrasi yang sudah diterapkan. Pada proyek baru jalankan setiap berkas **utuh** secara terpisah lewat Supabase SQL Editor, berurutan. Hentikan saat terjadi kesalahan. Untuk instalasi lama, jalankan hanya langkah yang belum diterapkan.
 
 1. [schema.sql](supabase/schema.sql) — tabel, RLS, izin dan pemicu profil. Hanya sekali pada proyek baru.
-2. Jalankan berkas di [supabase/migrations](supabase/migrations) satu per satu dari `003_complete_lesson.sql` sampai `009_saved_vocabulary.sql` sesuai nomor. Selesaikan transaksi 006 sebelum menjalankan 007.
+2. Jalankan berkas di [supabase/migrations](supabase/migrations) satu per satu dari `003_complete_lesson.sql` sampai `010_onboarding.sql` sesuai nomor. Selesaikan transaksi 006 sebelum menjalankan 007.
 3. Jalankan [seed.sql](supabase/seed.sql) untuk kursus pertama. URL audio masih kosong.
 4. Khusus pengembangan, [seed_interactive_quizzes.sql](supabase/seed_interactive_quizzes.sql) menambah kuis contoh berisi tiga soal. Kuis ini tampil di silabus. Lewati langkah ini di produksi.
 5. Jalankan [seed_cefr_a1_a2.sql](supabase/seed_cefr_a1_a2.sql) untuk tujuh kursus berikutnya.
@@ -129,7 +129,7 @@ node --test --test-isolation=none tests/*.test.mjs
 
 - [ ] Periksa HTTPS, font dan header `nosniff`, `same-origin` (khusus /auth/confirm gunakan `no-referrer`), `DENY` serta `frame-ancestors 'none'`. Periksa log Vercel dan Supabase tanpa membagikan token.
 - [ ] Buka /, /login, /register, /courses dan /courses/preview/first-conversations/greetings. Pratinjau gratis tidak menyimpan progres. Ganti greetings dengan introductions untuk memastikan isi privat tidak tampil. URL acak menampilkan halaman 404.
-- [ ] Tanpa sesi, /dashboard, /vocabulary, /courses/first-conversations, materi lengkap dan /quizzes/[id] menuju /login. Daftar, buka email baru, pastikan domain benar dan dasbor menampilkan profil A1. Uji tautan bekas, kata sandi salah, masuk, muat ulang, penyegaran sesi dan keluar.
+- [ ] Tanpa sesi, /dashboard, /vocabulary, /courses/first-conversations, materi lengkap dan /quizzes/[id] menuju /login. Daftar, buka email baru, pastikan domain benar dan atur target di onboarding dan pastikan dasbor menampilkan profil A1. Uji tautan bekas, kata sandi salah, masuk, muat ulang, penyegaran sesi dan keluar.
 - [ ] Selesaikan tiga materi. Progres menjadi 33,33%, 66,67% lalu 100%. Pengulangan tidak menambah XP. Uji audio HTTPS bila tersedia.
 - [ ] Masuk ke kuis dari silabus tanpa parameter attempt. Di DevTools → Network, matikan cache, bersihkan daftar lalu muat ulang. Sebelum mengumpulkan, termasuk ketika berpindah soal, periksa respons HTML, RSC dan Fetch/XHR. Pastikan tidak ada `is_correct`, `explanation`, kunci atau kalimat “Good morning digunakan saat menyapa pada pagi hari.” Teks pilihan memang terlihat.
 - [ ] Kumpulkan kuis Percakapan pertama dengan 6, 8 lalu 10 jawaban benar. Harapkan 60%, 80%, 100% dan tambahan 0, 20, 0 XP. Pembahasan muncul setelah pengumpulan. Buka ulang riwayat tanpa log baru. Akun kedua tidak boleh membaca URL hasil akun pertama.

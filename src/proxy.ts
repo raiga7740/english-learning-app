@@ -1,10 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isPrivatePath } from "@/lib/supabase/access";
+import { isPrivatePath, onboardingRedirect } from "@/lib/supabase/access";
 import { getConfig } from "@/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
-  const privatePage = isPrivatePath(request.nextUrl.pathname);
+  const path = request.nextUrl.pathname;
+  const privatePage = isPrivatePath(path);
   const login = new URL("/login", request.url);
   const config = getConfig();
   if (!config) return privatePage ? NextResponse.redirect(login) : NextResponse.next();
@@ -23,8 +24,17 @@ export async function proxy(request: NextRequest) {
   });
   const { data, error } = await client.auth.getClaims();
 
-  if (privatePage && (error || !data?.claims.sub)) {
-    const target = NextResponse.redirect(login);
+  const id = !error && data?.claims.sub;
+  let destination = privatePage && !id ? "/login" : null;
+  // Leave POSTs to the authenticated actions. Never replay a form on another route.
+  if (id && request.method === "GET" && path !== "/placement" &&
+      (privatePage || path === "/login" || path === "/register")) {
+    const { data: profile } = await client.from("profiles")
+      .select("onboarding_completed_at").eq("id", id).single();
+    if (profile) destination = onboardingRedirect(path, profile.onboarding_completed_at);
+  }
+  if (destination) {
+    const target = NextResponse.redirect(new URL(destination, request.url), request.method === "POST" ? 303 : 307);
     response.cookies.getAll().forEach((cookie) => target.cookies.set(cookie));
     for (const name of ["cache-control", "expires", "pragma"]) {
       const value = response.headers.get(name);
@@ -38,6 +48,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/vocabulary/:path*", "/dashboard/:path*", "/profile/:path*", "/flashcards/:path*",
-    "/placement/:path*", "/review/:path*", "/quizzes/:path*", "/courses/:path*", "/login", "/register",
+    "/onboarding/:path*", "/placement/:path*", "/review/:path*", "/quizzes/:path*", "/courses/:path*", "/login", "/register",
   ],
 };

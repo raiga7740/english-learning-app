@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { afterAuthentication, createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; email?: string; name?: string };
 
@@ -32,7 +32,8 @@ async function authenticate(
 
   let destination = "/dashboard";
   try {
-    const { auth } = await createClient();
+    const client = await createClient();
+    const { auth } = client;
     const { data, error } = mode === "register"
       ? await auth.signUp({ email, password, options: { data: { full_name: name } } })
       : await auth.signInWithPassword({ email, password });
@@ -46,7 +47,7 @@ async function authenticate(
         ? "Email atau kata sandi salah. Periksa kembali keduanya."
         : "Pendaftaran gagal. Periksa datamu atau masuk jika sudah memiliki akun.");
     }
-    if (!data.session) destination = "/login?notice=check";
+    destination = data.session ? await afterAuthentication(client, data.session.user.id) : "/login?notice=check";
   } catch {
     return invalid("Layanan akun belum dapat dihubungi. Coba lagi nanti.");
   }
