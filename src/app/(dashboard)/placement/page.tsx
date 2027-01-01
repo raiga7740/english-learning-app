@@ -74,7 +74,7 @@ export default async function Placement({ searchParams }: Props) {
         ) : (
           <section className="quiz-panel">
             <h2>Percakapan sehari-hari</h2>
-            <p>Mulai dari sapaan, angka, dan perkenalan hingga kegiatan harian. Pilih satu jawaban untuk setiap soal.</p>
+            <p>Mulai dari sapaan, angka, dan perkenalan hingga rencana dan pengalaman masa lalu. Pilih satu jawaban untuk setiap soal.</p>
             <QuizPlayer quizId={placementId} items={items} />
           </section>
         )}
