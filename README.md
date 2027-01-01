@@ -1,6 +1,6 @@
 # English Learning App
 
-Aplikasi belajar bahasa Inggris untuk penutur bahasa Indonesia. Next.js App Router, TypeScript dan Tailwind CSS menampilkan materi A1, kuis, kartu kosakata SM-2 dan dasbor. Supabase Auth mengelola sesi. PostgreSQL menerapkan RLS, menilai kuis, menjadwalkan kartu dan mencatat XP serta hari belajar menurut Asia/Jakarta (WIB).
+Aplikasi belajar bahasa Inggris untuk penutur bahasa Indonesia. Next.js App Router, TypeScript dan Tailwind CSS menampilkan materi A1 dan A2, kuis, kartu kosakata SM-2 dan dasbor. Supabase Auth mengelola sesi. PostgreSQL menerapkan RLS, menilai kuis, menjadwalkan kartu dan mencatat XP serta hari belajar menurut Asia/Jakarta (WIB).
 
 Beranda, formulir akun, katalog dan pratinjau gratis terbuka untuk umum. Silabus, materi lengkap, kuis, kosakata dan progres memerlukan sesi. Font Plus Jakarta Sans Latin disajikan dari proyek ini ([lisensi OFL](src/app/fonts/OFL.txt)).
 
@@ -28,12 +28,13 @@ Keduanya dapat dilihat klien. Jangan gunakan secret key, kunci administratif, ka
 Pastikan ID proyek benar. Cadangkan database yang sudah berisi data dan periksa migrasi yang sudah diterapkan. Pada proyek baru jalankan setiap berkas **utuh** secara terpisah lewat Supabase SQL Editor, berurutan. Hentikan saat terjadi kesalahan. Untuk instalasi lama, jalankan hanya langkah yang belum diterapkan.
 
 1. [schema.sql](supabase/schema.sql) — tabel, RLS, izin dan pemicu profil. Hanya sekali pada proyek baru.
-2. [seed.sql](supabase/seed.sql) — satu kursus A1, tiga materi, sepuluh kata dan lima soal. URL audio masih kosong.
-3. [003_complete_lesson.sql](supabase/migrations/003_complete_lesson.sql) — penyelesaian materi dan XP.
-4. [004_quizzes.sql](supabase/migrations/004_quizzes.sql) — proyeksi soal, penilaian dan riwayat.
-5. [005_vocabulary.sql](supabase/migrations/005_vocabulary.sql) — antrean SM-2, penilaian kartu dan dasbor.
+2. Jalankan berkas di [supabase/migrations](supabase/migrations) satu per satu dari `003_complete_lesson.sql` sampai `008_cefr.sql` sesuai nomor. Selesaikan transaksi 006 sebelum menjalankan 007.
+3. Jalankan [seed.sql](supabase/seed.sql) untuk kursus pertama. URL audio masih kosong.
+4. Khusus pengembangan, [seed_interactive_quizzes.sql](supabase/seed_interactive_quizzes.sql) menambah kuis contoh berisi tiga soal. Kuis ini tampil di silabus. Lewati langkah ini di produksi.
+5. Jalankan [seed_cefr_a1_a2.sql](supabase/seed_cefr_a1_a2.sql) untuk tujuh kursus berikutnya.
+6. Jalankan `supabase/seed_more_a2_questions.sql` untuk A2 dan tes penempatan, lalu [seed_more_a1_questions.sql](supabase/seed_more_a1_questions.sql) untuk A1.
 
-Jalankan [verify.sql](supabase/verify.sql) untuk memeriksa seed, profil, izin dan RLS. Uji juga [Fase 3](supabase/verify_phase3.sql), [Fase 4](supabase/verify_phase4.sql) dan [Fase 5](supabase/verify_phase5.sql) di proyek pengembangan dengan akun uji. Jalankan tiap skrip hingga `ROLLBACK` tanpa galat. Jangan menjalankan potongan skrip atau memasukkannya sebagai migrasi.
+Di proyek pengembangan dengan kuis contoh dan akun uji, jalankan semua berkas `supabase/verify*.sql` secara terpisah hingga `ROLLBACK`. Jangan memasukkannya sebagai migrasi. Pastikan ada 8 kursus, 24 materi, 94 kata dan 90 soal utama (40 A1, 40 A2, 10 penempatan). Tiga soal contoh dihitung terpisah.
 
 Sebelum membuka akses produksi, jalankan kueri baca ini. Empat hasil harus bernilai `false`.
 
@@ -58,7 +59,7 @@ npm run build
 npm run start
 ```
 
-Di terminal kedua, jalankan kembali dengan server aktif dan seed A1. Tanpa TEST_ORIGIN, tiga tes HTTP dilewati.
+Di terminal kedua, jalankan kembali dengan server aktif dan seed A1. Tanpa TEST_ORIGIN, empat tes HTTP dilewati.
 
 ```bash
 TEST_ORIGIN=http://localhost:3000 node --test --test-isolation=none tests/*.test.mjs
@@ -126,12 +127,12 @@ curl -sSI "$TEST_ORIGIN/" | grep -Ei '^(HTTP/|x-content-type-options:|referrer-p
 node --test --test-isolation=none tests/*.test.mjs
 ```
 
-- [ ] Periksa HTTPS, font dan header `nosniff`, `no-referrer`, `DENY` serta `frame-ancestors 'none'`. Periksa log Vercel dan Supabase tanpa membagikan token.
+- [ ] Periksa HTTPS, font dan header `nosniff`, `same-origin` (khusus /auth/confirm gunakan `no-referrer`), `DENY` serta `frame-ancestors 'none'`. Periksa log Vercel dan Supabase tanpa membagikan token.
 - [ ] Buka /, /login, /register, /courses dan /courses/preview/first-conversations/greetings. Pratinjau gratis tidak menyimpan progres. Ganti greetings dengan introductions untuk memastikan isi privat tidak tampil. URL acak menampilkan halaman 404.
 - [ ] Tanpa sesi, /dashboard, /vocabulary, /courses/first-conversations, materi lengkap dan /quizzes/[id] menuju /login. Daftar, buka email baru, pastikan domain benar dan dasbor menampilkan profil A1. Uji tautan bekas, kata sandi salah, masuk, muat ulang, penyegaran sesi dan keluar.
 - [ ] Selesaikan tiga materi. Progres menjadi 33,33%, 66,67% lalu 100%. Pengulangan tidak menambah XP. Uji audio HTTPS bila tersedia.
 - [ ] Masuk ke kuis dari silabus tanpa parameter attempt. Di DevTools → Network, matikan cache, bersihkan daftar lalu muat ulang. Sebelum mengumpulkan, termasuk ketika berpindah soal, periksa respons HTML, RSC dan Fetch/XHR. Pastikan tidak ada `is_correct`, `explanation`, kunci atau kalimat “Good morning digunakan saat menyapa pada pagi hari.” Teks pilihan memang terlihat.
-- [ ] Kumpulkan kuis seed dengan 3, 4 lalu 5 jawaban benar. Harapkan 60%, 80%, 100% dan tambahan 0, 20, 0 XP. Pembahasan muncul setelah pengumpulan. Buka ulang riwayat tanpa log baru. Akun kedua tidak boleh membaca URL hasil akun pertama.
+- [ ] Kumpulkan kuis Percakapan pertama dengan 6, 8 lalu 10 jawaban benar. Harapkan 60%, 80%, 100% dan tambahan 0, 20, 0 XP. Pembahasan muncul setelah pengumpulan. Buka ulang riwayat tanpa log baru. Akun kedua tidak boleh membaca URL hasil akun pertama.
 - [ ] Di /vocabulary nilai empat kartu baru dengan Lagi, Sulit, Baik dan Mudah. Harapkan 0, 1, 1, 1 XP. Coba kartu sama di dua tab, hanya satu diterima. Muat ulang dan pastikan kartu terjadwal tidak muncul lagi hari itu. Uji SM-2 lintas hari, sukses pertama berinterval 1 hari, kedua 6 hari, Lagi mengulang dari awal.
 - [ ] Di /dashboard ubah target menjadi 1 menit, muat ulang dan pastikan target tercapai pada 60 detik. Tolak 0, pecahan dan 1441. Waktu tab aktif merupakan estimasi. Periksa pergantian hari pukul 00.00 WIB, kartu jatuh tempo, total detik dan hari beruntun. Akun kedua memiliki progres dan target sendiri.
 - [ ] Periksa seluruh rute pada ponsel 375 px, tablet dan desktop. Uji Tab, Enter, fokus, gerakan terbatas, teks panjang, pemuatan, kondisi kosong dan pemulihan setelah koneksi gagal.

@@ -10,6 +10,7 @@ declare
   response jsonb;
   attempt uuid;
   i int;
+  item_count int;
 begin
   if learner is null then raise exception 'Create a test learner first'; end if;
   perform set_config('request.jwt.claim.sub',learner::text,true);
@@ -40,7 +41,10 @@ begin
       then raise exception 'Invalid lesson or vocabulary %',course.slug; end if;
 
     select id into strict quiz from public.quizzes where course_id=course.id and is_published;
-    if jsonb_array_length(public.quiz_items(quiz)) is distinct from 5
+    item_count := jsonb_array_length(public.quiz_items(quiz));
+    if item_count is null or item_count not in (5,10)
+       or (select array_agg(sort_order order by sort_order) from public.quiz_questions where quiz_id=quiz)
+          is distinct from array(select generate_series(1,item_count))
        or (select count(distinct type) from public.quiz_questions where quiz_id=quiz)<>3
        or exists(select from public.quiz_questions where quiz_id=quiz and coalesce(trim(explanation),'')='')
       then raise exception 'Incomplete mixed quiz %',course.slug; end if;
@@ -55,8 +59,8 @@ begin
     ) solutions;
     attempt:=gen_random_uuid();
     perform public.submit_quiz(quiz,attempt,response,30);
-    if not exists(select from public.quiz_attempts where id=attempt and score_percent=100 and total_correct=5
-      and jsonb_array_length(review->'items')=5) then raise exception 'Grading failed %',course.slug; end if;
+    if not exists(select from public.quiz_attempts where id=attempt and score_percent=100 and total_correct=item_count and total_questions=item_count
+      and jsonb_array_length(review->'items')=item_count) then raise exception 'Grading failed %',course.slug; end if;
   end loop;
 
   if (select count(distinct lv.vocabulary_id) from public.lesson_vocabularies lv

@@ -16,6 +16,8 @@ declare
   question uuid;
   word_id uuid;
   rev integer;
+  item_count integer;
+  expected_lesson text := 'goodbyes';
 begin
   if learner is null then raise exception 'Register a test user first'; end if;
   perform set_config('request.jwt.claim.sub',learner::text,true);
@@ -23,13 +25,20 @@ begin
     or has_function_privilege('authenticated','public.apply_vocabulary_review(uuid,integer,integer,integer)','EXECUTE')
     or has_table_privilege('authenticated','public.quiz_reviews','INSERT')
   then raise exception 'Unexpected review privileges'; end if;
-  if jsonb_array_length(public.quiz_items(quiz))<>6 or public.quiz_items(quiz)::text ~ 'is_correct|explanation'
+  item_count := jsonb_array_length(public.quiz_items(quiz));
+  if item_count is null or item_count not in (6,10) or public.quiz_items(quiz)::text ~ 'is_correct|explanation'
     then raise exception 'Invalid placement projection'; end if;
+  -- One mistake scores 83.33% on the original test and 90% on the expanded one.
+  if item_count=10 and exists (
+    select from public.courses c join public.lessons l on l.course_id=c.id
+    where c.slug='past-experiences' and c.level='A2' and l.slug='last-weekend'
+      and c.is_published and l.is_published
+  ) then expected_lesson := 'last-weekend'; end if;
   select jsonb_object_agg(q.id,o.id) into answers from public.quiz_questions q
     join public.quiz_options o on o.question_id=q.id and o.is_correct where q.quiz_id=quiz;
   select jsonb_object_agg(q.id,o.id) into low_answers from public.quiz_questions q
     join public.quiz_options o on o.question_id=q.id and not o.is_correct where q.quiz_id=quiz;
-  select jsonb_object_agg(q.id,case when q.sort_order<=3 then answers->q.id::text else low_answers->q.id::text end)
+  select jsonb_object_agg(q.id,case when q.sort_order<=item_count/2 then answers->q.id::text else low_answers->q.id::text end)
     into mid_answers from public.quiz_questions q where q.quiz_id=quiz;
   select q.id,jsonb_build_object(q.id,o.id) into question,wrong from public.quiz_questions q
     join public.quiz_options o on o.question_id=q.id and not o.is_correct where q.quiz_id=quiz limit 1;
@@ -62,8 +71,8 @@ begin
   perform public.submit_review(latest,session_id,jsonb_build_object(question,answers->question::text));
   perform public.submit_review(latest,session_id,jsonb_build_object(question,answers->question::text));
   if exists(select from public.latest_quiz_mistakes where quiz_id=quiz)
-    or not exists(select from public.quiz_attempts where id=latest and score_percent=83.33
-      and review->>'placement_lesson'='goodbyes')
+    or not exists(select from public.quiz_attempts where id=latest and score_percent=round(100.0*(item_count-1)/item_count,2)
+      and review->>'placement_lesson'=expected_lesson)
     or not exists(select from public.quiz_reviews where id=session_id and items#>>'{0,correct}'='true')
     then raise exception 'Review failed or original score changed'; end if;
   perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);

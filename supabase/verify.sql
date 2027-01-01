@@ -30,10 +30,15 @@ begin
   ) then raise exception 'Missing profile edit grants'; end if;
   if exists (select 1 from auth.users u left join public.profiles p on u.id=p.id where p.id is null)
     then raise exception 'Missing profile'; end if;
-  if (select count(*) from public.quiz_questions where quiz_id='a1000000-0000-4000-8000-000000000021') <> 5
+  -- The original five questions remain unchanged after the optional A1 expansion.
+  if (select array_agg(sort_order order by sort_order) from public.quiz_questions
+      where quiz_id='a1000000-0000-4000-8000-000000000021' and sort_order <= 5)
+      is distinct from array[1,2,3,4,5]
+    or (select count(*) from public.quiz_questions
+        where quiz_id='a1000000-0000-4000-8000-000000000021') not in (5,10)
     or exists (
       select q.id from public.quiz_questions q left join public.quiz_options o on o.question_id=q.id
-      where q.quiz_id='a1000000-0000-4000-8000-000000000021'
+      where q.quiz_id='a1000000-0000-4000-8000-000000000021' and q.sort_order <= 5
       group by q.id having count(o.id) <> 4 or count(*) filter (where o.is_correct) <> 1
     ) then raise exception 'Invalid quiz seed'; end if;
 end;
