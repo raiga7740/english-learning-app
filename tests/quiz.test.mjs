@@ -18,3 +18,32 @@ test("submission accepts UUID pairs and bounded whole seconds only", () => {
     assert.equal(validSubmission(value, 10), false);
   }
 });
+
+test("mixed quiz accepts legacy options, ordered tokens and one-to-one pairs", () => {
+  const [choice, sentence, pairs, a, b, x, y] = Array.from({ length: 7 }, () => crypto.randomUUID());
+  const answers = { [choice]: crypto.randomUUID(), [sentence]: [b, a], [pairs]: { [a]: x, [b]: y } };
+  assert.ok(validSubmission(answers, 0));
+  for (const invalid of [
+    "", null, [], [a], [a, a], [a, "text"], [a, null], [a, [b]], [a, , b],
+    Array.from({ length: 65 }, () => crypto.randomUUID()),
+    {}, { [a]: x }, { [a]: x, [b]: x }, { [a]: x, bad: y },
+    { [a]: x, [b]: 1 }, { [a]: x, [b]: [y] }, new Map([[a, x], [b, y]]),
+  ]) {
+    assert.equal(validSubmission({ ...answers, [pairs]: invalid }, 12), false);
+  }
+});
+
+test("interactive projection keeps independently ordered lists without private fields", () => {
+  const options = [{ id: "a", text: "hello", meaning_id: "x", sort_order: 1 }];
+  const meanings = [{ id: "x", text: "halo", word_id: "a" }];
+  const base = { id: "q", prompt: "Test", options, solution: ["a"], explanation: "hidden" };
+  const clean = { id: "q", prompt: "Test", options: [{ id: "a", text: "hello" }] };
+  assert.deepEqual(playerItems([
+    { ...base, type: "word_bank" }, { ...base, type: "matching_pairs", meanings },
+    { ...base, type: "multiple_choice" },
+  ]), [
+    { ...clean, type: "word_bank" },
+    { ...clean, type: "matching_pairs", meanings: [{ id: "x", text: "halo" }] },
+    { ...clean, type: "multiple_choice" },
+  ]);
+});
