@@ -1716,3 +1716,55 @@
     .topbar > .button, .header-actions .button { min-height: 2.75rem; }
   }
 }
+
+@layer components {
+  .reading a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary-hover);
+    text-decoration: underline;
+  }
+  .reading a, .lesson-word {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .lesson-word {
+    color: inherit;
+    text-decoration: underline dotted var(--color-primary);
+    text-underline-offset: .25em;
+    border-radius: .375rem;
+    scroll-margin-top: 9rem;
+  }
+  .lesson-word:is(:hover, :focus-visible), .word-control:hover {
+    background: var(--color-soft);
+    color: var(--color-primary-hover);
+  }
+  .word-dialog {
+    margin: auto;
+    width: min(24rem, 100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-wrap: anywhere;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 28px -12px #13254e38;
+  }
+  .word-dialog::backdrop {
+    background: color-mix(in srgb, var(--color-ink) 40%, transparent);
+  }
+  .word-control {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+  }
+  .word-dialog .button {
+    width: 100%;
+    opacity: 1;
+  }
+}

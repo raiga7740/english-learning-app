@@ -35,7 +35,7 @@ export async function getLesson(client: SupabaseClient, { slug, lessonSlug }: Le
   if (!data) notFound();
 
   const words = await client.from("vocabularies")
-    .select("id,word,phonetic,meaning_id,example_en,example_id,audio_url,lesson_vocabularies!inner(lesson_id)")
+    .select("id,word,phonetic,part_of_speech,meaning_id,example_en,example_id,audio_url,lesson_vocabularies!inner(lesson_id)")
     .eq("lesson_vocabularies.lesson_id", data.id).order("word");
   if (words.error) throw new Error("Kosakata tidak dapat dimuat.");
   // Untyped Supabase clients infer all embeds as arrays, including this many-to-one.

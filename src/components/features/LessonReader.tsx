@@ -1,5 +1,8 @@
 import { levelLabel } from "@/lib/levels";
 import Link from "next/link";
+import type { Root, ElementContent } from "hast";
+import { lessonMatcher } from "@/lib/lesson-words";
+import { LessonVocabulary } from "./LessonVocabulary";
 import Markdown from "react-markdown";
 import { createClient, requireUser } from "@/lib/supabase/server";
 import { getLesson, getSyllabus, type LessonParams } from "@/lib/courses";
@@ -15,6 +18,40 @@ export async function LessonReader({ params, preview }: { params: LessonParams; 
   const client = preview ? await createClient() : (await requireUser()).client;
   const { lesson, course, words } = await getLesson(client, params, preview);
   const signedIn = !preview || Boolean((await client.auth.getClaims()).data?.claims.sub);
+  const match = lessonMatcher(words);
+  const progress = signedIn && words.length ? await client.from("user_vocabulary_progress")
+    .select("vocabulary_id").in("vocabulary_id", words.map(word => word.id)) : null;
+  if (progress?.error) throw new Error("Status latihan tidak dapat dimuat.");
+  const savedIds = signedIn ? progress?.data.map(row => row.vocabulary_id) ?? [] : null;
+
+  function textWithWords(text: string) {
+    return match(text).map(({ id, text }, index) => id ? (
+      <button key={index} type="button" className="lesson-word" lang="en"
+        aria-haspopup="dialog" data-word-id={id}>{text}</button>
+    ) : text);
+  }
+
+  // Transform only parsed text nodes. Never put buttons inside links or code.
+  function markWords() {
+    function visit(node: ElementContent): ElementContent[] {
+      if (node.type === "text") {
+        return match(node.value).map(({ id, text }) => id ? {
+          type: "element", tagName: "button",
+          properties: { type: "button", className: ["lesson-word"], lang: "en",
+            ariaHasPopup: "dialog", dataWordId: id },
+          children: [{ type: "text", value: text }],
+        } : { type: "text", value: text });
+      }
+      if (node.type === "element" && !["a", "code", "pre"].includes(node.tagName)) {
+        node.children = node.children.flatMap(visit);
+      }
+      return [node];
+    }
+    return (tree: Root) => {
+      for (const node of tree.children) if (node.type === "element") visit(node);
+    };
+  }
+
   const path = `/courses/${params.slug}`;
   const audio = audioSource(lesson.media_url);
   // For text dialogues, introduce the scene before the conversation and
@@ -29,7 +66,7 @@ export async function LessonReader({ params, preview }: { params: LessonParams; 
   return (
     <>
       <StudyHeader signedIn={signedIn} section="courses" />
-      <main className="study reader" id="konten" tabIndex={-1}>
+      <LessonVocabulary key={lesson.id} words={words} savedIds={savedIds}>
         <Link className="text-link back-link" href={preview ? "/courses" : path}>
           <Icon name="previous" />
           {preview ? "Katalog kursus" : course.title}
@@ -42,27 +79,27 @@ export async function LessonReader({ params, preview }: { params: LessonParams; 
             <span className="stat-chip"><Icon name="clock" /> {lesson.duration_minutes} menit</span>
           </div>
         </div>
-        {intro && <div className="reading"><Markdown skipHtml>{intro}</Markdown></div>}
-        {!intro && reading && <article className="reading"><Markdown skipHtml>{reading}</Markdown></article>}
+        {intro && <div className="reading"><Markdown skipHtml rehypePlugins={[markWords]}>{intro}</Markdown></div>}
+        {!intro && reading && <article className="reading"><Markdown skipHtml rehypePlugins={[markWords]}>{reading}</Markdown></article>}
         {(audio || lesson.transcript) && (
           <section className="listening-panel">
             <h2>{audio ? "Latihan menyimak" : "Contoh percakapan"}</h2>
             {audio && <AudioBar key={audio} src={audio} label={`Dengarkan ${lesson.title}`} />}
             {intro ? (
               <div lang="en" className="mt-3 grid gap-1">
-                {lesson.transcript.split("\n").map((line: string, i: number) => <p key={i}>{line}</p>)}
+                {lesson.transcript.split("\n").map((line: string, i: number) => <p key={i}>{textWithWords(line)}</p>)}
               </div>
             ) : lesson.transcript && (
               <details open={!audio}>
                 <summary>Transkrip</summary>
-                <p lang="en">{lesson.transcript}</p>
+                <p lang="en">{textWithWords(lesson.transcript)}</p>
               </details>
             )}
           </section>
         )}
         {intro && (
           <article className="reading">
-            <Markdown skipHtml components={{ em: ({ children }) => <em lang="en">{children}</em> }}>
+            <Markdown skipHtml rehypePlugins={[markWords]} components={{ em: ({ children }) => <em lang="en">{children}</em> }}>
               {reading}
             </Markdown>
           </article>
@@ -77,7 +114,8 @@ export async function LessonReader({ params, preview }: { params: LessonParams; 
               const src = audioSource(word.audio_url);
               return (
                 <li className="word" key={word.id}>
-                  <h3 lang="en">{word.word} <span>{word.phonetic}</span></h3>
+                  <h3 lang="en"><button type="button" className="lesson-word"
+                    aria-haspopup="dialog" data-word-id={word.id}>{word.word}</button> <span>{word.phonetic}</span></h3>
                   <strong>{word.meaning_id}</strong>
                   {word.example_en && <p lang="en">{word.example_en}</p>}
                   {word.example_id && <p>{word.example_id}</p>}
@@ -101,7 +139,7 @@ export async function LessonReader({ params, preview }: { params: LessonParams; 
           <CompletionForm key={lesson.id} lessonId={lesson.id} slug={params.slug}
             completed={Boolean(completed)} activityId={crypto.randomUUID()} />
         )}
-      </main>
+      </LessonVocabulary>
     </>
   );
 }

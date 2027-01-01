@@ -6,6 +6,18 @@ import { validId } from "@/lib/quiz";
 import { parseDisplayName } from "@/lib/profile";
 import { parseGoal, validReview } from "@/lib/vocabulary";
 
+export async function saveWord(id: string) {
+  const { client } = await requireUser();
+  const unavailable = "Kata tidak tersedia. Muat ulang materi.";
+  if (!validId(id)) return { error: unavailable };
+  // The RPC checks both lesson and course publication in the insert transaction.
+  const { error } = await client.rpc("save_vocabulary", { p_word: id });
+  if (error) return { error: error.code === "42501" ? unavailable : "Kata belum tersimpan. Coba lagi." };
+  revalidatePath("/vocabulary");
+  revalidatePath("/dashboard");
+  return { error: null };
+}
+
 export async function reviewWord(id: string, revision: number, quality: number, seconds: number) {
   const { client } = await requireUser();
   if (!validId(id) || !validReview(revision, quality, seconds)) {

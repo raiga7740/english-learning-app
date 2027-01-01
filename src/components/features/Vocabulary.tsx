@@ -185,7 +185,7 @@ export function Vocabulary({ words, focused = false }: { words: Word[]; focused?
     );
   }
 
-  if (!words.length) return <p className="empty-state">Belum ada kosakata. Periksa lagi setelah materi baru terbit.</p>;
+  if (!words.length) return <p className="empty-state">Belum ada kata di latihan. Buka materi dan ketuk kata bergaris bawah untuk menyimpannya.</p>;
 
   return (
     <>
