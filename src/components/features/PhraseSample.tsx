@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 
 const phrases = [
@@ -13,24 +13,50 @@ export function PhraseSample() {
   const [index, setIndex] = useState(0);
   const [showMeaning, setShowMeaning] = useState(true);
   const [speaking, setSpeaking] = useState(false);
+  const [audioError, setAudioError] = useState("");
+  const active = useRef<SpeechSynthesisUtterance | null>(null);
   const current = phrases[index];
 
   function speak() {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(current.en);
-    utterance.lang = "en-US";
-    utterance.rate = 0.9;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    window.speechSynthesis.speak(utterance);
+    const synthesis = window.speechSynthesis;
+    if (!synthesis || typeof SpeechSynthesisUtterance === "undefined") {
+      setAudioError("Audio tidak didukung di peramban ini.");
+      return;
+    }
+    active.current = null;
+    setSpeaking(false);
+    setAudioError("");
+    try {
+      synthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(current.en);
+      active.current = utterance;
+      utterance.lang = "en-US";
+      utterance.rate = 0.9;
+      utterance.onstart = () => {
+        if (active.current === utterance) setSpeaking(true);
+      };
+      function finish(failed: boolean) {
+        if (active.current !== utterance) return;
+        active.current = null;
+        setSpeaking(false);
+        if (failed) setAudioError("Audio gagal diputar. Coba lagi.");
+      }
+      utterance.onend = () => finish(false);
+      utterance.onerror = () => finish(true);
+      synthesis.speak(utterance);
+    } catch {
+      active.current = null;
+      setSpeaking(false);
+      setAudioError("Audio gagal diputar. Coba lagi.");
+    }
   }
 
   function nextPhrase() {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+    if (active.current) {
+      active.current = null;
+      window.speechSynthesis?.cancel();
     }
+    setAudioError("");
     setSpeaking(false);
     setIndex((index + 1) % phrases.length);
   }
@@ -56,6 +82,7 @@ export function PhraseSample() {
         >
           {showMeaning ? current.id : "Tampilkan arti"}
         </button>
+        {audioError && <span role="status">{audioError}</span>}
       </span>
       <button
         type="button"

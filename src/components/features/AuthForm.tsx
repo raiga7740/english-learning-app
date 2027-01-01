@@ -32,7 +32,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </form>
       <p>
         {registering ? "Sudah punya akun? " : "Belum punya akun? "}
-        <Link href={registering ? "/login" : "/register"}>{registering ? "Masuk" : "Daftar"}</Link>
+        <Link className="text-link min-w-11" href={registering ? "/login" : "/register"}>{registering ? "Masuk" : "Daftar"}</Link>
       </p>
     </>
   );
