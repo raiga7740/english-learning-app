@@ -1588,3 +1588,46 @@
     .brand-name { display: none; }
   }
 }
+
+@layer components {
+  .level-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    width: fit-content;
+    padding: .25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+  }
+  .level-filters .text-link {
+    justify-content: center;
+    min-width: 2.75rem;
+    padding-inline: clamp(.5rem, 2vw, 1.25rem);
+    border-radius: .75rem;
+    font-size: .875rem;
+  }
+  .level-filters [aria-current] {
+    background: var(--color-primary);
+    color: var(--color-surface);
+  }
+  .level-overview {
+    display: grid;
+    gap: 1rem 2rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .catalog .course-row { align-items: center; border-bottom-width: 1px; }
+  .catalog .course-actions { justify-items: center; gap: .125rem; }
+  @media (min-width: 46.3125rem) {
+    .level-overview:has(progress) { grid-template-columns: 3fr 2fr; }
+    .catalog .course-actions { min-width: 12rem; }
+  }
+  @media (max-width: 46.25rem) {
+    .catalog .course-row { align-items: start; gap: .75rem; padding: 1rem; }
+    .catalog .course-actions .button { width: 100%; }
+  }
+  @media (max-width: 43.125rem) {
+    .topbar > .button, .header-actions .button { min-height: 2.75rem; }
+  }
+}

@@ -1,3 +1,7 @@
+import { levelLabel } from "@/lib/levels";
+import { LevelProgress } from "@/components/features/LevelProgress";
+import { getCurriculum } from "@/lib/courses";
+import { reviewQueue } from "@/lib/practice";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { StudyHeader } from "@/components/features/StudyHeader";
@@ -36,13 +40,20 @@ export const metadata = { title: "Dasbor belajar" };
 
 export default async function Dashboard({ searchParams }: Props) {
   const { client } = await requireUser();
-  const { data, error } = await client.rpc("learning_dashboard");
+  const [{ data, error }, queue, { courses, summaries }] = await Promise.all([
+    client.rpc("learning_dashboard"), client.rpc("review_queue"), getCurriculum(client),
+  ]);
+  const practice = queue.error ? null : reviewQueue(queue.data);
   if (error || !data) throw new Error("Progres belum dapat dimuat.");
   const report: Progress = data;
   const { notice } = await searchParams;
   const target = report.goal * 60;
   const goalReached = report.seconds >= target;
-  const nextCourse = report.courses.find(course => course.percent < 100);
+  const nextCourse = report.courses
+    .map(enrolled => courses.find(course => course.slug === enrolled.slug))
+    .find(course => course && course.completed < course.total)
+    ?? courses.find(course => course.completed < course.total);
+  const percent = nextCourse ? Math.round(nextCourse.completed * 10000 / nextCourse.total) / 100 : 0;
   return (
     <>
       <StudyHeader signedIn section="dashboard" />
@@ -61,25 +72,45 @@ export default async function Dashboard({ searchParams }: Props) {
         <section className="practice dashboard-next">
           <div className="dashboard-next-body">
             <span className="stat-chip chip-primary" style={{ marginBottom: ".5rem" }}>
-              <Icon name="level" /> {report.level === "A1" ? "Pemula (A1)" : report.level}
+              <Icon name="level" /> {levelLabel(nextCourse?.level ?? report.level)}
             </span>
             <h2>{nextCourse?.title ?? "Belajar bahasa Inggris"}</h2>
-            <p>{nextCourse ? `${nextCourse.percent.toLocaleString("id-ID")}% materi selesai` : "Pilih kursus untuk sesi belajarmu berikutnya."}</p>
+            <p>{nextCourse ? `${percent.toLocaleString("id-ID")}% materi selesai` : "Pilih kursus untuk sesi belajarmu berikutnya."}</p>
             {nextCourse && (
               <div className="study-progress" style={{ marginBottom: 0 }}>
                 <progress
-                  className={nextCourse.percent >= 100 ? "is-complete" : undefined}
+                  className={percent >= 100 ? "is-complete" : undefined}
                   aria-label={`Progres ${nextCourse.title}`}
-                  value={nextCourse.percent}
+                  value={percent}
                   max={100}
                 />
               </div>
             )}
           </div>
           <ButtonLink href={nextCourse ? `/courses/${nextCourse.slug}` : "/courses"}>
-            {nextCourse ? (nextCourse.percent > 0 ? "Lanjutkan kursus" : "Mulai kursus") : "Lihat kursus"} <Icon name="arrow" />
+            {nextCourse ? (percent > 0 ? "Lanjutkan kursus" : "Mulai kursus") : "Lihat kursus"} <Icon name="arrow" />
           </ButtonLink>
         </section>
+
+        <nav aria-label="Latihan pribadi" className="grid gap-3 mb-5 sm:grid-cols-2">
+          <Link className="lesson-row" href="/placement">
+            <span className="lesson-index"><Icon name="level" /></span>
+            <span className="lesson-description">
+              <strong>Tes penempatan</strong><small>Temukan titik awal di A1 atau A2</small>
+            </span>
+            <Icon name="next" />
+          </Link>
+          <Link className="lesson-row" href="/review">
+            <span className="lesson-index"><Icon name="refresh" /></span>
+            <span className="lesson-description">
+              <strong>Ulangi Kesalahan</strong>
+              <small>{practice ? `${practice.questions.length} soal kuis · ${practice.wordIds.size} kata untuk diulang` : "Jumlah latihan belum tersedia"}</small>
+            </span>
+            <Icon name="next" />
+          </Link>
+        </nav>
+
+        <LevelProgress levels={summaries} />
 
         <section className="study-progress progress-panel">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -132,7 +163,7 @@ export default async function Dashboard({ searchParams }: Props) {
             {report.courses.map(course => (
               <div key={course.slug} className="study-progress my-4">
                 <div className="flex justify-between gap-3 mb-1">
-                  <Link href={`/courses/${course.slug}`} className="font-bold text-ink hover:text-primary">{course.title}</Link>
+                  <Link href={`/courses/${course.slug}`} className="text-link">{course.title}</Link>
                   <span className="font-bold text-sm">{course.percent.toLocaleString("id-ID")}%</span>
                 </div>
                 <progress
