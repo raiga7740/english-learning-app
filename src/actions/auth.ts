@@ -5,9 +5,16 @@ import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; email?: string; name?: string };
 
-export async function authenticate(
+export async function login(_previous: AuthState, form: FormData) {
+  return authenticate("login", form);
+}
+
+export async function register(_previous: AuthState, form: FormData) {
+  return authenticate("register", form);
+}
+
+async function authenticate(
   mode: "login" | "register",
-  _previous: AuthState,
   form: FormData,
 ): Promise<AuthState> {
   const email = String(form.get("email") ?? "").trim();

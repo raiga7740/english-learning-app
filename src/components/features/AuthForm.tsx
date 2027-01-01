@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { authenticate, type AuthState } from "@/actions/auth";
+import { login, register, type AuthState } from "@/actions/auth";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const registering = mode === "register";
-  const action = authenticate.bind(null, mode);
+  // Keep the action reference stable when React resumes a native form submission.
+  const action = registering ? register : login;
   const [state, submit, pending] = useActionState<AuthState, FormData>(action, {});
   return (
     <>
