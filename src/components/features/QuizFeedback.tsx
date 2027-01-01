@@ -1,7 +1,9 @@
+import { englishChoices } from "@/lib/practice";
+import { QuizPrompt } from "./QuizPrompt";
 import { Icon } from "@/components/ui/Icon";
 import type { QuizReview } from "@/lib/quiz";
 
-export function QuizFeedback({ items, english = false }: { items: QuizReview["items"]; english?: boolean }) {
+export function QuizFeedback({ items, quizId }: { items: QuizReview["items"]; quizId: string }) {
   return (
     <>
       <h2>Pembahasan</h2>
@@ -15,7 +17,7 @@ export function QuizFeedback({ items, english = false }: { items: QuizReview["it
               </span>
               <span className="text-sm font-bold text-muted">Soal {i + 1}</span>
             </div>
-            <h3>{item.prompt}</h3>
+            <h3><QuizPrompt id={item.question_id} text={item.prompt} /></h3>
             {item.type === "matching_pairs" ? (
               <ul className="divide-y divide-line">
                 {item.pairs.map(pair => (
@@ -27,7 +29,7 @@ export function QuizFeedback({ items, english = false }: { items: QuizReview["it
                 ))}
               </ul>
             ) : (
-              <div lang={english || item.type === "word_bank" ? "en" : undefined}>
+              <div lang={englishChoices(quizId, item.question_id) || item.type === "word_bank" ? "en" : undefined}>
                 <p><strong lang="id">Jawabanmu:</strong> {item.selected}</p>
                 <p><strong lang="id">Jawaban benar:</strong> {item.answer}</p>
               </div>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { englishChoices, placementId } from "@/lib/practice";
 import { submitQuiz, submitReview, checkPair } from "@/actions/quizzes";
 import type { QuizItem, QuizAnswer, Option, PairMap } from "@/lib/quiz";
+import { QuizPrompt } from "./QuizPrompt";
 import { Icon } from "@/components/ui/Icon";
 
 type Props = { quizId: string; items: QuizItem[]; reviewAttempt?: string };
@@ -18,11 +19,20 @@ function WordBank({ options, order, onChange }: {
   const [notice, setNotice] = useState("");
   const selected = order.map(id => options.find(option => option.id === id)!);
 
+  const focusToken = useRef<string | null>(null);
+
+  // The token remounts in the other group. Restore focus before the next key event.
+  useLayoutEffect(() => {
+    if (!focusToken.current) return;
+    document.getElementById(focusToken.current)?.focus({ preventScroll: true });
+    focusToken.current = null;
+  }, [order]);
+
   function move(option: Option, remove: boolean) {
     const next = remove ? order.filter(id => id !== option.id) : [...order, option.id];
+    focusToken.current = `token-${option.id}`;
     onChange(next);
     setNotice(`${option.text} ${remove ? "dikembalikan" : "ditambahkan"}. ${next.length} dari ${options.length} kata.`);
-    requestAnimationFrame(() => document.getElementById(`token-${option.id}`)?.focus({ preventScroll: true }));
   }
 
   function chip(option: Option, remove: boolean) {
@@ -209,7 +219,9 @@ export function QuizPlayer({ quizId, items, reviewAttempt }: Props) {
         </div>
         <progress aria-label="Posisi soal" value={index + 1} max={items.length} />
       </div>
-      <h2 ref={heading} id="question" tabIndex={-1}>{question.prompt}</h2>
+      <h2 ref={heading} id="question" tabIndex={-1}>
+        <QuizPrompt id={question.id} text={question.prompt} />
+      </h2>
       <fieldset key={question.id} aria-labelledby="question" disabled={pending}>
         {question.type === "word_bank" ? (
           <WordBank options={question.options} order={Array.isArray(answer) ? answer : []} onChange={update} />
@@ -227,7 +239,7 @@ export function QuizPlayer({ quizId, items, reviewAttempt }: Props) {
               onKeyDown={event => { if (event.key === "Enter") update(option.id); }}
             />
             <span className="option-key" aria-hidden="true">{optionLetters[optIndex] ?? optIndex + 1}</span>
-            <span lang={englishChoices(quizId) ? "en" : undefined}>{option.text}</span>
+            <span lang={englishChoices(quizId, question.id) ? "en" : "id"}>{option.text}</span>
           </label>
         ))}
       </fieldset>

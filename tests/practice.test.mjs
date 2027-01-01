@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recommendation, reviewQueue } from "../src/lib/practice.ts";
+import { englishChoices, promptLanguage, recommendation, reviewQueue } from "../src/lib/practice.ts";
 
 test("placement boundaries select the appropriate A1 lesson below 90", () => {
   for (const [score, expected] of [[0,0], [49.99,0], [50,1], [79.99,1], [80,2], [89.99,2]]) {
@@ -32,4 +32,25 @@ test("placement recommends A2 at 90 while honoring historical course snapshots",
   assert.equal(recommendation(100).index, 0);
   assert.equal(recommendation(100, "first-conversations").index, 2);
   assert.equal(recommendation(100, "past-experiences").course, "past-experiences");
+});
+
+test("bahasa pilihan dan kutipan percakapan ditentukan per soal", () => {
+  const quiz = "a1000000-0000-4000-8000-000000000021";
+  for (const n of [1, 2, 3, 4, 5]) {
+    const id = "a1000000-0000-4000-8000-00000000003" + n;
+    assert.equal(englishChoices(quiz, id), n !== 2);
+    assert.equal(promptLanguage(id), [2, 3].includes(n) ? "mixed" : "id");
+  }
+  for (const n of [6, 8]) {
+    const id = "ce000001-0000-4000-8000-00000000010" + n;
+    assert.equal(englishChoices(quiz, id), false);
+    assert.equal(promptLanguage(id), "mixed");
+  }
+});
+
+test("soal tambahan placement berbahasa Inggris", () => {
+  for (const n of ["07", "08", "09", "10"]) {
+    assert.equal(promptLanguage("a2000000-0000-4000-8000-0000000000" + n), "en");
+  }
+  assert.equal(promptLanguage("ce000001-0000-4000-8000-000000000110"), "id");
 });

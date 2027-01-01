@@ -4,7 +4,7 @@ import { QuizFeedback } from "@/components/features/QuizFeedback";
 import { QuizPlayer } from "@/components/features/QuizPlayer";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/Icon";
-import { englishChoices, reviewQueue } from "@/lib/practice";
+import { reviewQueue } from "@/lib/practice";
 import { playerItems, validId, type QuizReview } from "@/lib/quiz";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -22,7 +22,7 @@ async function SessionResult({ session }: { session: string }) {
   return (
     <>
       <p role="status" className="font-bold">{items.filter(item => item.correct).length} dari {items.length} soal berhasil diperbaiki.</p>
-      <div className="my-6"><QuizFeedback items={items} english={englishChoices(source.quiz_id)} /></div>
+      <div className="my-6"><QuizFeedback items={items} quizId={source.quiz_id} /></div>
       <div className="start-links">
         <ButtonLink href="/review">Lihat sisa latihan</ButtonLink>
         <ButtonLink href="/dashboard" variant="secondary">Kembali ke dasbor</ButtonLink>

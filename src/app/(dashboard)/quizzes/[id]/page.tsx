@@ -1,5 +1,5 @@
 import { QuizFeedback } from "@/components/features/QuizFeedback";
-import { englishChoices, placementId } from "@/lib/practice";
+import { placementId } from "@/lib/practice";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
@@ -60,7 +60,7 @@ export default async function QuizPage({ params, searchParams }: Props) {
             <p>{result.total_correct} dari {result.total_questions} jawaban benar (batas lulus {review.threshold}%)</p>
             <p>Waktu {result.duration_seconds} detik · +{review.xp} XP diperoleh</p>
           </section>
-          <QuizFeedback items={review.items} english={englishChoices(id)} />
+          <QuizFeedback items={review.items} quizId={id} />
           <div className="quiz-actions">
             <Link href={back} className="button secondary">{course ? "Kembali ke silabus" : "Kursus"}</Link>
             <Link href={`/quizzes/${id}`} className="button primary"><Icon name="refresh" /> Ulangi kuis</Link>

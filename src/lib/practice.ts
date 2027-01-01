@@ -30,8 +30,30 @@ export function reviewQueue({ questions, words }: { questions: Mistake[]; words:
   };
 }
 
-// The original mixed-language quiz has Indonesian choices too. Only the
-// placement and the seven seeded CEFR quizzes use English for every choice.
-export function englishChoices(quizId: string) {
-  return quizId === placementId || /^ce00000[2-8]-0000-4000-8000-000000000002$/.test(quizId);
+// Use seed IDs rather than position: review sessions only contain a subset.
+const englishConversationChoices = new Set([
+  "a1000000-0000-4000-8000-000000000031",
+  "a1000000-0000-4000-8000-000000000033",
+  "a1000000-0000-4000-8000-000000000034",
+  "a1000000-0000-4000-8000-000000000035",
+]);
+
+export function englishChoices(quizId: string, questionId?: string) {
+  if (quizId === "a1000000-0000-4000-8000-000000000021") {
+    return englishConversationChoices.has(questionId ?? "");
+  }
+  return quizId === placementId || quizId === "a1000000-0000-4000-8000-000000000022"
+    || /^ce00000[2-8]-0000-4000-8000-000000000002$/.test(quizId);
+}
+
+const englishQuotes = new Set([
+  "a1000000-0000-4000-8000-000000000032",
+  "a1000000-0000-4000-8000-000000000033",
+  "ce000001-0000-4000-8000-000000000106",
+  "ce000001-0000-4000-8000-000000000108",
+]);
+
+export function promptLanguage(questionId: string) {
+  if (/^a2000000-0000-4000-8000-0000000000(0[789]|10)$/.test(questionId)) return "en";
+  return englishQuotes.has(questionId) ? "mixed" : "id";
 }
