@@ -1,7 +1,7 @@
 import type { ActiveLevel } from "./levels";
 
 export function nextCertificateLevel(code: ActiveLevel) {
-  return ({ A1: "A2", A2: null } as const)[code];
+  return ({ A1: "A2", A2: "B1", B1: null } as const)[code];
 }
 
 export type QuizResult = {

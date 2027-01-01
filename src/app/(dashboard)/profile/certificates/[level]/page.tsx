@@ -61,7 +61,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ le
                 <Link href={`/courses?level=${next}`} className="text-link">Lanjut ke {levelLabel(next)} <Icon name="arrow" /></Link>
               ) : (
                 <Link href="/courses?level=roadmap" className="text-link">
-                  <span>Lihat <span lang="en">Roadmap</span> B1–C2</span> <Icon name="arrow" />
+                  <span>Lihat <span lang="en">Roadmap</span> B2–C2</span> <Icon name="arrow" />
                 </Link>
               )}
             </div>

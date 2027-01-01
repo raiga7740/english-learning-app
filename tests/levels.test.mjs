@@ -2,11 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { levels, activeLevels, currentLevel, levelLabel, levelProgress } from "../src/lib/levels.ts";
 
-test("jenjang CEFR berurutan dan hanya A1 dan A2 aktif", () => {
+test("jenjang CEFR berurutan dan A1 hingga B1 aktif", () => {
   assert.deepEqual(levels.map(l => l.code), ["A1","A2","B1","B2","C1","C2"]);
   assert.deepEqual(levels.map(l => l.order), [1,2,3,4,5,6]);
-  assert.deepEqual(activeLevels.map(l => l.code), ["A1","A2"]);
-  assert.ok(levels.slice(2).every(l => l.status === "coming_soon" && l.description));
+  assert.deepEqual(activeLevels.map(l => l.code), ["A1","A2","B1"]);
+  assert.ok(levels.slice(3).every(l => l.status === "coming_soon" && l.description));
   assert.equal(levelLabel("A2"), "A2 · Dasar");
 });
 
@@ -41,5 +41,14 @@ test("profil naik ke A2 setelah A1 lengkap atau satu materi A2 selesai", () => {
   assert.equal(level(11, 0), "A1");
   assert.equal(level(12, 0), "A2");
   assert.equal(level(0, 1), "A2");
-  assert.equal(level(12, 12), "A2");
+  assert.equal(level(12, 12), "B1");
+});
+
+test("materi B1 menaikkan profil dan kelulusan tetap di B1", () => {
+  for (const n of [1, 11, 12]) {
+    const levels = levelProgress([{ level: "B1", completed: n, total: 12 }]);
+    assert.equal(currentLevel(levels), "B1");
+    assert.equal(levels[2].complete, n === 12);
+  }
+  assert.equal(levelLabel("B1"), "B1 · Menengah");
 });

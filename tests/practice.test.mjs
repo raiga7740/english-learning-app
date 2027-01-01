@@ -54,3 +54,12 @@ test("soal tambahan placement berbahasa Inggris", () => {
   }
   assert.equal(promptLanguage("ce000001-0000-4000-8000-000000000110"), "id");
 });
+
+test("pilihan kuis B1 berbahasa Inggris, petunjuk berbahasa Indonesia", () => {
+  for (const unit of ["09", "10", "11", "12", "13"]) {
+    const prefix = `ce0000${unit}-0000-4000-8000-000000000`;
+    assert.equal(englishChoices(prefix + "002"), unit !== "13");
+    assert.equal(englishChoices(prefix + "001"), false);
+    assert.equal(promptLanguage(prefix + "101"), "id");
+  }
+});

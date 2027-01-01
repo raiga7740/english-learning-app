@@ -1,4 +1,4 @@
-import { levelLabel } from "@/lib/levels";
+import { currentLevel, levelLabel } from "@/lib/levels";
 import { LevelProgress } from "@/components/features/LevelProgress";
 import { getCurriculum } from "@/lib/courses";
 import { reviewQueue } from "@/lib/practice";
@@ -22,7 +22,6 @@ const timestamp = new Intl.DateTimeFormat("id-ID", {
 });
 type Progress = {
   name: string | null;
-  level: string;
   xp: number;
   streak: number;
   longest: number;
@@ -47,6 +46,7 @@ export default async function Dashboard({ searchParams }: Props) {
   const practice = queue.error ? null : reviewQueue(queue.data);
   if (error || !data) throw new Error("Progres belum dapat dimuat.");
   const report: Progress = data;
+  const level = currentLevel(summaries);
   const { notice } = await searchParams;
   const skipped = profile.data?.onboarding_destination === null && !report.recent.length
     && !report.words.new && !report.words.due && !report.courses.length;
@@ -75,7 +75,7 @@ export default async function Dashboard({ searchParams }: Props) {
         <section className="practice dashboard-next">
           <div className="dashboard-next-body">
             <span className="stat-chip chip-primary" style={{ marginBottom: ".5rem" }}>
-              <Icon name="level" /> {levelLabel(nextCourse?.level ?? report.level)}
+              <Icon name="level" /> {levelLabel(nextCourse?.level ?? level)}
             </span>
             <h2>{nextCourse?.title ?? "Belajar bahasa Inggris"}</h2>
             <p>{nextCourse ? `${percent.toLocaleString("id-ID")}% materi selesai` : "Pilih kursus untuk sesi belajarmu berikutnya."}</p>
@@ -136,7 +136,7 @@ export default async function Dashboard({ searchParams }: Props) {
         <dl className="stats-grid">
           <div className="stat-tile">
             <dt><Icon name="level" /> Tingkat</dt>
-            <dd>{report.level === "A1" ? "A1" : report.level}</dd>
+            <dd>{level}</dd>
           </div>
           <div className="stat-tile">
             <dt><Icon name="bolt" /> Total XP</dt>

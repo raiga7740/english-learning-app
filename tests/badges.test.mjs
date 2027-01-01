@@ -29,3 +29,7 @@ test("lencana level mengikuti seluruh materi selesai secara independen", () => {
   assert.deepEqual(earned({ finishedLevels: ["A1","A2"] }), ["Lulus A1", "Lulus A2"]);
   assert.deepEqual(earned({ completed: 11, finishedLevels: [] }), ["Langkah Pertama"]);
 });
+
+test("lencana B1 memerlukan kelulusan B1", () => {
+  assert.deepEqual(earned({ finishedLevels: ["B1"] }), ["Lulus B1"]);
+});

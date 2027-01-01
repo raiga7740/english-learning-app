@@ -18,11 +18,12 @@ export function LevelBar({ level }: { level: LevelSummary }) {
 }
 
 export function LevelProgress({ levels }: { levels: LevelSummary[] }) {
-  const [a1, a2] = levels;
+  const finished = levels.findLast(level => level.complete);
+  const next = levels.find(level => finished && level.order === finished.order + 1 && level.total > 0);
   return (
     <section className="progress-panel my-5">
       <h2>Progres jenjang</h2>
-      <div className="grid gap-5 mt-3 sm:grid-cols-2">
+      <div className="grid gap-5 mt-3 sm:grid-cols-2 lg:grid-cols-3">
         {levels.map(level => (
           <div key={level.code}>
             <Link className="text-link" href={`/courses?level=${level.code}`}>
@@ -37,12 +38,12 @@ export function LevelProgress({ levels }: { levels: LevelSummary[] }) {
           </div>
         ))}
       </div>
-      {a1.complete && a2.total > 0 && (
+      {finished && (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-success-soft px-4 py-2 text-success-hover">
           <strong className="flex gap-2 items-center"><Icon name="check" />
-            {a2.complete ? "Semua materi A1 dan A2 selesai!" : "Hebat, semua materi A1 selesai!"}
+            Hebat, semua materi {finished.code} selesai!
           </strong>
-          {!a2.complete && <Link className="text-link" href="/courses?level=A2">Lanjut ke A2 · Dasar <Icon name="arrow" /></Link>}
+          {next && <Link className="text-link" href={`/courses?level=${next.code}`}>Lanjut ke {levelLabel(next.code)} <Icon name="arrow" /></Link>}
         </div>
       )}
     </section>

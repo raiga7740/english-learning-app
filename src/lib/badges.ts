@@ -19,5 +19,6 @@ export function getBadges({ completed, mastered, bestScore, longest, placed, fin
     { name: "Penunjuk Arah", icon: "level", goal: "Selesaikan tes penempatan", earned: placed },
     { name: "Lulus A1", icon: "check", goal: "Selesaikan semua materi A1", earned: finishedLevels.includes("A1") },
     { name: "Lulus A2", icon: "check", goal: "Selesaikan semua materi A2", earned: finishedLevels.includes("A2") },
+    { name: "Lulus B1", icon: "check", goal: "Selesaikan semua materi B1", earned: finishedLevels.includes("B1") },
   ] as const;
 }

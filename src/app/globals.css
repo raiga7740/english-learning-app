@@ -1692,6 +1692,9 @@
     border-radius: .75rem;
     font-size: .875rem;
   }
+  @media (max-width: 24rem) {
+    .level-filters .text-link { padding-inline: .25rem; }
+  }
   .level-filters [aria-current] {
     background: var(--color-primary);
     color: var(--color-surface);

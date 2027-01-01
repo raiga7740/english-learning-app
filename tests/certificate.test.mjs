@@ -4,8 +4,8 @@ import { certificateLevel, levelProgress } from "../src/lib/levels.ts";
 import { certificateSummary, nextCertificateLevel, quizStats } from "../src/lib/certificate.ts";
 
 test("certificate accepts only active level codes, case insensitive", () => {
-  for (const code of ["A1", "a1", "A2", "a2"]) assert.equal(certificateLevel(code), code.toUpperCase());
-  for (const code of ["B1", "B2", "C2", " A1", "", "foo", "A1/other", null, ["A1"]])
+  for (const code of ["A1", "a1", "A2", "a2", "B1", "b1"]) assert.equal(certificateLevel(code), code.toUpperCase());
+  for (const code of ["B2", "C2", " A1", "", "foo", "A1/other", null, ["A1"]])
     assert.equal(certificateLevel(code), null);
 });
 
@@ -43,5 +43,6 @@ test("copy uses WIB, Indonesian numbers, real totals and honest fallbacks", () =
 
 test("sertifikat mengarah ke jenjang aktif berikutnya atau peta jenjang", () => {
   assert.equal(nextCertificateLevel("A1"), "A2");
-  assert.equal(nextCertificateLevel("A2"), null);
+  assert.equal(nextCertificateLevel("A2"), "B1");
+  assert.equal(nextCertificateLevel("B1"), null);
 });

@@ -43,7 +43,7 @@ export function englishChoices(quizId: string, questionId?: string) {
     return englishConversationChoices.has(questionId ?? "");
   }
   return quizId === placementId || quizId === "a1000000-0000-4000-8000-000000000022"
-    || /^ce00000[2-8]-0000-4000-8000-000000000002$/.test(quizId);
+    || /^ce0000(?:0[2-9]|1[0-2])-0000-4000-8000-000000000002$/.test(quizId);
 }
 
 const englishQuotes = new Set([

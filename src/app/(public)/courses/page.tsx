@@ -4,7 +4,7 @@ import { StudyHeader } from "@/components/features/StudyHeader";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/Icon";
 import { getCurriculum } from "@/lib/courses";
-import { levels, levelLabel } from "@/lib/levels";
+import { activeLevels, levels, levelLabel } from "@/lib/levels";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
@@ -12,14 +12,14 @@ export const metadata = {
   description: "Pilih kursus bahasa Inggris sesuai tingkat kemampuanmu dan coba materi gratis.",
 };
 
-const filters = ["Semua", "A1", "A2", "B1–C2"];
+const filters = ["Semua", ...activeLevels.map(level => level.code), "B2–C2"];
 type Props = { searchParams: Promise<{ level?: string | string[] }> };
 
 export default async function CatalogPage({ searchParams }: Props) {
   const client = await createClient();
   const [{ data: auth }, { level }] = await Promise.all([client.auth.getClaims(), searchParams]);
   const signedIn = Boolean(auth?.claims.sub);
-  const selected = level === "roadmap" ? "B1–C2" : filters.find(filter => filter === level) ?? "Semua";
+  const selected = level === "roadmap" ? "B2–C2" : filters.find(filter => filter === level) ?? "Semua";
   const { courses, summaries } = await getCurriculum(client, signedIn);
 
   return (
@@ -37,7 +37,7 @@ export default async function CatalogPage({ searchParams }: Props) {
         </div>
         <nav className="level-filters" aria-label="Filter jenjang">
           {filters.map(filter => (
-            <Link key={filter} href={filter === "Semua" ? "/courses" : `/courses?level=${filter}`}
+            <Link key={filter} href={filter === "Semua" ? "/courses" : `/courses?level=${filter === "B2–C2" ? "roadmap" : filter}`}
               className="text-link" aria-current={filter === selected ? "page" : undefined}>{filter}</Link>
           ))}
         </nav>
@@ -80,9 +80,9 @@ export default async function CatalogPage({ searchParams }: Props) {
             </ol>
           </section>
         ))}
-        {(selected === "Semua" || selected === "B1–C2") && (
+        {(selected === "Semua" || selected === "B2–C2") && (
           <section className="mt-8">
-            <h2>Peta jenjang B1–C2</h2>
+            <h2>Peta jenjang B2–C2</h2>
             <p>Segera hadir</p>
             <ol className="mt-4 grid gap-x-8 sm:grid-cols-2">
               {levels.filter(item => item.status === "coming_soon").map(item => (
