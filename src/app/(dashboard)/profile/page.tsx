@@ -1,3 +1,4 @@
+import { currentLevel } from "@/lib/levels";
 import { LevelProgress } from "@/components/features/LevelProgress";
 import { getCurriculum } from "@/lib/courses";
 import { getBadges } from "@/lib/badges";
@@ -62,7 +63,8 @@ export default async function Profile({ searchParams }: Props) {
     || best.error || placement.error) {
     throw new Error("Profil belum dapat dimuat.");
   }
-  const { name, level, xp, streak, longest, goal } = dashboard.data;
+  const level = currentLevel(summaries);
+  const { name, xp, streak, longest, goal } = dashboard.data;
   const badges = getBadges({
     finishedLevels: summaries.filter(level => level.complete).map(level => level.code),
     completed: completedCount, mastered: mastered.count ?? 0,

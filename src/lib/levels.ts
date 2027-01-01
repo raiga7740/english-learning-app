@@ -33,3 +33,10 @@ export function levelProgress(courses: CourseProgress[]) {
 }
 
 export type LevelSummary = ReturnType<typeof levelProgress>[number];
+
+export function currentLevel(summaries: LevelSummary[]): ActiveLevel {
+  const reachedA2 = summaries.some(level =>
+    (level.code === "A1" && level.complete) || (level.code === "A2" && level.completed > 0)
+  );
+  return reachedA2 ? "A2" : "A1";
+}
