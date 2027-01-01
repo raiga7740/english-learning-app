@@ -1804,3 +1804,119 @@
     }
   }
 }
+
+@layer components {
+  .certificate {
+    padding: clamp(1.25rem, 5vw, 3rem);
+    border: 1px solid var(--color-soft-border);
+    border-radius: 1.25rem;
+    background: var(--color-surface);
+    text-align: center;
+  }
+  .certificate h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+  .certificate-name {
+    margin-top: 1.5rem;
+    color: var(--color-primary-hover);
+    font-size: clamp(1.875rem, 5vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.15;
+  }
+  .certificate-stats {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .certificate-stats h2 {
+    font-size: 1.125rem;
+    margin-bottom: 1rem;
+  }
+  .certificate-stats dl {
+    display: grid;
+    gap: .5rem;
+  }
+  .certificate-stats dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    align-items: baseline;
+  }
+  .certificate-stats dt {
+    font-size: .875rem;
+    color: var(--color-muted);
+    text-align: left;
+  }
+  .certificate-stats dd {
+    font-weight: 800;
+    text-align: right;
+  }
+  .certificate .certificate-note {
+    margin: 1.75rem 0 0;
+    font-size: .8125rem;
+  }
+  @media (min-width: 40rem), print {
+    .certificate-stats dl {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .certificate-stats dl > div {
+      display: grid;
+      justify-content: stretch;
+      align-content: start;
+    }
+    .certificate-stats :is(dt, dd) {
+      text-align: center;
+    }
+    .certificate-stats dd {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+@media print {
+  @page certificate {
+    size: A4 landscape;
+    margin: 14mm;
+  }
+  body:has(.certificate) {
+    page: certificate;
+    display: block;
+    min-height: 0;
+    background: white;
+  }
+  body:has(.certificate) :is(.site-header, .site-footer, .skip-link),
+  main:has(.certificate) > :not(.certificate) {
+    display: none !important;
+  }
+  main.study:has(.certificate) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .certificate {
+    break-inside: avoid;
+    min-height: 180mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 7mm 14mm;
+    border: 1pt solid var(--color-ink);
+    border-radius: 0;
+    background: white;
+  }
+  .certificate > strong {
+    align-self: center;
+  }
+  .certificate, .certificate * {
+    color: black !important;
+  }
+  .certificate .certificate-name {
+    font-size: 24pt;
+    margin-top: 5mm;
+  }
+  .certificate-stats {
+    margin-top: 5mm;
+    padding-top: 4mm;
+  }
+}

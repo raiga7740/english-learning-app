@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { isPrivatePath } from "../src/lib/supabase/access.ts";
 
 const privatePaths = [
-  "/onboarding", "/placement", "/review", "/dashboard", "/vocabulary", "/profile", "/flashcards", "/quizzes/123",
+  "/onboarding", "/placement", "/review", "/dashboard", "/vocabulary", "/profile", "/profile/certificates/A1", "/flashcards", "/quizzes/123",
   "/courses/first-conversations", "/courses/first-conversations/greetings",
 ];
 const publicPaths = [

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isPrivatePath, onboardingRedirect } from "@/lib/supabase/access";
+import { certificateLevel } from "@/lib/levels";
 import { getConfig } from "@/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
@@ -33,8 +34,12 @@ export async function proxy(request: NextRequest) {
       .select("onboarding_completed_at").eq("id", id).single();
     if (profile) destination = onboardingRedirect(path, profile.onboarding_completed_at);
   }
-  if (destination) {
-    const target = NextResponse.redirect(new URL(destination, request.url), request.method === "POST" ? 303 : 307);
+  // A loading boundary can start streaming a 200 before the page calls notFound().
+  const certificate = path.match(/^\/profile\/certificates\/([^/]+)\/?$/);
+  if (destination || (certificate && !certificateLevel(certificate[1]))) {
+    const target = destination
+      ? NextResponse.redirect(new URL(destination, request.url), request.method === "POST" ? 303 : 307)
+      : NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
     response.cookies.getAll().forEach((cookie) => target.cookies.set(cookie));
     for (const name of ["cache-control", "expires", "pragma"]) {
       const value = response.headers.get(name);

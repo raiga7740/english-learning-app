@@ -29,6 +29,11 @@ export function LevelProgress({ levels }: { levels: LevelSummary[] }) {
               {levelLabel(level.code)} <Icon name="next" />
             </Link>
             {level.total ? <LevelBar level={level} /> : <p>Materi belum tersedia.</p>}
+            {level.complete && (
+              <Link className="text-link" href={`/profile/certificates/${level.code}`} prefetch={false}>
+                Lihat ringkasan {level.code} <Icon name="next" />
+              </Link>
+            )}
           </div>
         ))}
       </div>

@@ -19,7 +19,7 @@ export default async function CatalogPage({ searchParams }: Props) {
   const client = await createClient();
   const [{ data: auth }, { level }] = await Promise.all([client.auth.getClaims(), searchParams]);
   const signedIn = Boolean(auth?.claims.sub);
-  const selected = filters.find(filter => filter === level) ?? "Semua";
+  const selected = level === "roadmap" ? "B1–C2" : filters.find(filter => filter === level) ?? "Semua";
   const { courses, summaries } = await getCurriculum(client, signedIn);
 
   return (

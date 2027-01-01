@@ -1,4 +1,6 @@
 const paths = {
+  print: "M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1",
+  copy: "M8 8h12v13H8zM4 16H3V3h12v1",
   book: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14",
   arrow: "M4 12h16m-7-7 7 7-7 7",
   next: "m9 5 7 7-7 7",

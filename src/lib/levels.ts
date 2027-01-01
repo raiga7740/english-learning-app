@@ -40,3 +40,8 @@ export function currentLevel(summaries: LevelSummary[]): ActiveLevel {
   );
   return reachedA2 ? "A2" : "A1";
 }
+
+export function certificateLevel(value: unknown) {
+  if (typeof value !== "string") return null;
+  return activeLevels.find(level => level.code === value.toUpperCase())?.code ?? null;
+}
